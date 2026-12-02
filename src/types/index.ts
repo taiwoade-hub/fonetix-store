@@ -79,7 +79,7 @@ export interface HeroSlide {
   image: string;
   cta: string;
   active?: boolean;
-  accent?: 'blue' | 'black-friday' | 'red' | 'emerald';
+  accent?: 'blue' | 'black-friday' | 'christmas' | 'red' | 'emerald';
   specs?: { label: string; value: string }[];
   pricing?: { storage: string; price: string }[];
 }
@@ -92,7 +92,8 @@ export interface PromoBanner {
   ctaText: string;
   ctaLink: string;
   image?: string;
-  theme: 'dark-blue' | 'black-friday' | 'blue-gradient' | 'emerald-solar';
+  featuredProductIds?: string[];
+  theme: 'dark-blue' | 'black-friday' | 'christmas' | 'blue-gradient' | 'emerald-solar';
   placement: 'after-categories' | 'before-deals' | 'bottom';
   active: boolean;
   discountTag?: string;

@@ -17,6 +17,7 @@ import type { HeroSlide, PromoBanner } from '../../types';
 import { toast } from 'sonner';
 
 const BANNER_IMAGES = [
+  { label: 'Christmas Santa', url: '/images/hero/christmas-santa-tech.jpg' },
   { label: 'OLED Smart TV', url: '/images/products/smart-tv-oled.jpg' },
   { label: 'Solar Inverter', url: '/images/products/solar-inverter-home.jpg' },
   { label: 'Solar Station', url: '/images/products/solar-station-kit.jpg' },
@@ -482,6 +483,7 @@ export function BannerManager() {
                     className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"
                   >
                     <option value="blue">Royal Blue</option>
+                    <option value="christmas">Christmas / Santa Holiday</option>
                     <option value="black-friday">Black Friday</option>
                     <option value="emerald">Emerald Solar</option>
                     <option value="red">Flash Red</option>
@@ -692,6 +694,7 @@ export function BannerManager() {
                     }
                     className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"
                   >
+                    <option value="christmas">Christmas / Santa Holiday</option>
                     <option value="black-friday">Black Friday Dark</option>
                     <option value="dark-blue">Deep Slate Blue</option>
                     <option value="blue-gradient">Royal Blue</option>

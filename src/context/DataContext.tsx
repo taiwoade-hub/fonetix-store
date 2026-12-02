@@ -21,7 +21,7 @@ import {
 } from '../data/store';
 import { safeStorageGet, safeStorageSet } from '../lib/format';
 
-const CATALOG_VERSION = 'v2-solar-tv-wifi-admin';
+const CATALOG_VERSION = 'v3-christmas-autoslide';
 
 function mergeById<T extends { id: string }>(saved: T[] | null, defaults: T[]): T[] {
   if (!Array.isArray(saved) || saved.length === 0) return defaults;
@@ -117,13 +117,24 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(() => {
     const saved = safeStorageGet<HeroSlide[] | null>('phx_hero_slides', null);
-    if (isNewCatalogVersion && !saved) return initialHeroSlides;
-    return Array.isArray(saved) && saved.length > 0 ? saved : initialHeroSlides;
+    if (!Array.isArray(saved) || saved.length === 0) return initialHeroSlides;
+    if (isNewCatalogVersion) {
+      const savedIds = new Set(saved.map((s) => s.id));
+      const newSlides = initialHeroSlides.filter((s) => !savedIds.has(s.id));
+      return [...newSlides, ...saved];
+    }
+    return saved;
   });
 
   const [promoBanners, setPromoBanners] = useState<PromoBanner[]>(() => {
     const saved = safeStorageGet<PromoBanner[] | null>('phx_promo_banners', null);
-    return Array.isArray(saved) ? saved : initialPromoBanners;
+    if (!Array.isArray(saved) || saved.length === 0) return initialPromoBanners;
+    if (isNewCatalogVersion) {
+      const savedIds = new Set(saved.map((b) => b.id));
+      const newBanners = initialPromoBanners.filter((b) => !savedIds.has(b.id));
+      return [...newBanners, ...saved];
+    }
+    return saved;
   });
 
   const [sections, setSections] = useState<StorefrontSection[]>(() => {

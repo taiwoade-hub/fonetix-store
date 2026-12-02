@@ -20,6 +20,31 @@ export const categories: Category[] = [
 
 export const heroSlides: HeroSlide[] = [
   {
+    id: 'xmas-1',
+    productId: '2',
+    category: 'Smartphones',
+    ctaLink: '/products?deal=true',
+    badge: 'SANTA TECH GIFT DROP',
+    title: 'Christmas Mega',
+    subtitle: 'Holiday Sale',
+    description:
+      "Santa's biggest gadget drop of the year — gift-wrapped flagships, 4K OLED Smart TVs, Solar Kits & 5G Routers with up to 35% off.",
+    image: '/images/hero/christmas-santa-tech.jpg',
+    cta: 'Shop Christmas Gifts',
+    active: true,
+    accent: 'christmas',
+    specs: [
+      { label: 'Up to 35% Holiday Off', value: '' },
+      { label: 'Free Gift Delivery ₦200k+', value: '' },
+      { label: 'Express Dispatch', value: '' },
+    ],
+    pricing: [
+      { storage: 'Gift Phones', price: 'From ₦195,000' },
+      { storage: '4K Smart TVs', price: 'From ₦235,000' },
+      { storage: '5G & Solar', price: 'From ₦98,000' },
+    ],
+  },
+  {
     id: 'bf-1',
     productId: '17',
     category: 'TVs & Audio',
@@ -119,32 +144,34 @@ export const heroSlides: HeroSlide[] = [
 
 export const initialPromoBanners: PromoBanner[] = [
   {
-    id: 'promo-bf',
-    badge: 'BLACK FRIDAY EVENT',
-    title: 'Upgrade Your Home: Smart TVs, Solar & 5G Wi-Fi',
+    id: 'promo-christmas',
+    badge: "SANTA'S HOLIDAY PICK",
+    title: 'Christmas Tech Gift Bonanza',
     subtitle:
-      'Massive seasonal markdowns on LG 4K OLED TVs, Lithium Solar Power Kits, and Unlocked 5G Wi-Fi 6 Routers.',
-    ctaText: 'Shop Black Friday Deals',
-    ctaLink: '/products?blackfriday=true',
-    image: '/images/products/solar-inverter-home.jpg',
-    theme: 'black-friday',
+      'Treat yourself or loved ones — festive markdowns on iPhones, 4K OLED TVs, Lithium Solar Kits & 5G Routers with express nationwide delivery.',
+    ctaText: 'Unwrap Holiday Deals',
+    ctaLink: '/products?deal=true',
+    image: '/images/hero/christmas-santa-tech.jpg',
+    featuredProductIds: ['2', '17', '20', '24', '9'],
+    theme: 'christmas',
     placement: 'after-categories',
     active: true,
     discountTag: 'UP TO 35% OFF',
   },
   {
-    id: 'promo-wifi',
-    badge: 'ULTRA-FAST BROADBAND',
-    title: 'Zero-Lag 5G & Wi-Fi 6 Routers',
+    id: 'promo-bf',
+    badge: 'BLACK FRIDAY & CYBER',
+    title: 'Upgrade Your Home: Smart TVs, Solar & 5G Wi-Fi',
     subtitle:
-      'Unlocked 5G CPE towers and mesh systems for seamless remote work, 4K streaming, and smart homes.',
-    ctaText: 'Explore Networking',
-    ctaLink: '/products?category=Wi-Fi%20%26%20Networking',
-    image: '/images/products/wifi-router-ax.jpg',
-    theme: 'dark-blue',
-    placement: 'before-deals',
+      'Massive seasonal markdowns on LG 4K OLED TVs, Lithium Solar Power Kits, and Unlocked 5G Wi-Fi 6 Routers.',
+    ctaText: 'Shop Seasonal Deals',
+    ctaLink: '/products?blackfriday=true',
+    image: '/images/products/solar-inverter-home.jpg',
+    featuredProductIds: ['17', '21', '23', '18', '26'],
+    theme: 'black-friday',
+    placement: 'after-categories',
     active: true,
-    discountTag: 'FROM ₦98,000',
+    discountTag: 'HOT DEALS',
   },
 ];
 
@@ -239,8 +266,8 @@ export const initialStoreSettings: StoreSettings = {
   supportEmail: 'support@phonetix.ng',
   blackFridayMode: true,
   announcements: [
-    'BLACK FRIDAY LIVE: Up to 35% Off Smart TVs, Solar Kits & 5G Routers',
-    'Free Nationwide Delivery on orders above ₦200,000',
+    'CHRISTMAS MEGA SALE: Santa Tech Gift Drop — Up to 35% Off Phones, Smart TVs, Solar & 5G Routers',
+    'Free Express Nationwide Delivery on all orders above ₦200,000',
     'Pay on Delivery Available in Major Cities',
     '100% Original Devices with Verified Manufacturer Warranty',
   ],

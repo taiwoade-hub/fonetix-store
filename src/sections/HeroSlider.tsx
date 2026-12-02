@@ -1,10 +1,31 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Camera, Battery, Cpu, Sparkles, ArrowUpRight } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Camera,
+  Battery,
+  Cpu,
+  Sparkles,
+  ArrowUpRight,
+  Gift,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { getCategoryUrl } from '../lib/format';
 import { SmartImage } from '../components/SmartImage';
+
+const SLIDE_DURATION_MS = 5500;
+
+const SNOW_PARTICLES = [
+  { left: '8%', size: 5, dur: '6.5s', delay: '0s' },
+  { left: '22%', size: 4, dur: '8s', delay: '1.2s' },
+  { left: '38%', size: 6, dur: '7.2s', delay: '2.4s' },
+  { left: '54%', size: 4, dur: '6.8s', delay: '0.7s' },
+  { left: '68%', size: 5, dur: '7.8s', delay: '1.8s' },
+  { left: '82%', size: 6, dur: '6.2s', delay: '3.1s' },
+  { left: '93%', size: 4, dur: '8.4s', delay: '0.4s' },
+];
 
 const specIcons: Record<string, React.ReactNode> = {
   '200MP Camera': <Camera className="w-3.5 h-3.5" />,
@@ -28,6 +49,7 @@ export function HeroSlider() {
   );
 
   const [current, setCurrent] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
   const [selectedTierBySlide, setSelectedTierBySlide] = useState<Record<string, number>>({});
 
@@ -35,17 +57,19 @@ export function HeroSlider() {
 
   const next = useCallback(() => {
     if (activeSlides.length <= 1) return;
+    setDirection(1);
     setCurrent((prev) => (prev + 1) % activeSlides.length);
   }, [activeSlides.length]);
 
   const prev = useCallback(() => {
     if (activeSlides.length <= 1) return;
+    setDirection(-1);
     setCurrent((prev) => (prev - 1 + activeSlides.length) % activeSlides.length);
   }, [activeSlides.length]);
 
   useEffect(() => {
     if (paused || activeSlides.length <= 1) return;
-    const timer = setInterval(next, 6000);
+    const timer = setInterval(next, SLIDE_DURATION_MS);
     return () => clearInterval(timer);
   }, [next, paused, activeSlides.length]);
 
@@ -62,6 +86,7 @@ export function HeroSlider() {
       ? getCategoryUrl(slide.category)
       : '/products');
 
+  const isChristmas = slide.accent === 'christmas';
   const isBlackFriday = slide.accent === 'black-friday';
   const isEmerald = slide.accent === 'emerald';
 
@@ -70,43 +95,82 @@ export function HeroSlider() {
       <div
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        className="relative rounded-3xl bg-slate-950 overflow-hidden border border-slate-800/80 shadow-xl"
+        className={`relative rounded-3xl overflow-hidden border shadow-xl transition-colors duration-500 ${
+          isChristmas
+            ? 'bg-gradient-to-br from-slate-950 via-[#14172b] to-[#231018] border-red-500/25'
+            : 'bg-slate-950 border-slate-800/80'
+        }`}
       >
-        {/* Ambient Lighting */}
+        {/* Subtle Ambient Glows */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute -top-32 -right-24 w-[460px] h-[460px] rounded-full blur-3xl ${
-            isEmerald ? 'bg-emerald-500/20' : 'bg-blue-600/25'
+          className={`pointer-events-none absolute -top-32 -right-24 w-[460px] h-[460px] rounded-full blur-3xl transition-colors duration-500 ${
+            isChristmas
+              ? 'bg-red-600/20'
+              : isEmerald
+              ? 'bg-emerald-500/20'
+              : 'bg-blue-600/25'
           }`}
         />
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute -bottom-32 -left-24 w-[360px] h-[360px] rounded-full blur-3xl ${
-            isBlackFriday ? 'bg-red-500/15' : 'bg-blue-500/10'
+          className={`pointer-events-none absolute -bottom-32 -left-24 w-[360px] h-[360px] rounded-full blur-3xl transition-colors duration-500 ${
+            isChristmas
+              ? 'bg-blue-600/20'
+              : isBlackFriday
+              ? 'bg-red-500/15'
+              : 'bg-blue-500/10'
           }`}
         />
+
+        {/* Subtle GPU Snowfall strictly on Christmas Slide */}
+        {isChristmas && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-[5]">
+            {SNOW_PARTICLES.map((p, idx) => (
+              <span
+                key={idx}
+                className="snow-flake absolute top-0 rounded-full bg-white/75 shadow-[0_0_8px_rgba(255,255,255,0.6)]"
+                style={
+                  {
+                    left: p.left,
+                    width: p.size,
+                    height: p.size,
+                    '--snow-dur': p.dur,
+                    '--snow-delay': p.delay,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </div>
+        )}
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center px-6 sm:px-10 lg:px-14 py-8 sm:py-10 lg:py-12 min-h-[420px] md:min-h-[460px]">
           {/* Left Editorial Column */}
           <div className="lg:col-span-7 flex flex-col justify-center">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={slide.id}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, x: direction * 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction * -24 }}
+                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
               >
                 <span
                   className={`inline-flex items-center gap-1.5 text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full mb-4 border ${
-                    isBlackFriday
+                    isChristmas
+                      ? 'bg-red-500/20 border-red-400/40 text-red-200'
+                      : isBlackFriday
                       ? 'bg-red-500/20 border-red-500/40 text-red-300'
                       : isEmerald
                       ? 'bg-emerald-500/20 border-emerald-500/35 text-emerald-300'
                       : 'bg-blue-600/20 border-blue-500/30 text-blue-300'
                   }`}
                 >
-                  <Sparkles className="w-3 h-3" />
+                  {isChristmas ? (
+                    <Gift className="w-3.5 h-3.5 text-amber-300" />
+                  ) : (
+                    <Sparkles className="w-3 h-3" />
+                  )}
                   {slide.badge}
                 </span>
 
@@ -114,7 +178,11 @@ export function HeroSlider() {
                   {slide.title}{' '}
                   <span
                     className={`block sm:inline lg:block ${
-                      isEmerald ? 'text-emerald-400' : 'text-blue-400'
+                      isChristmas
+                        ? 'text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-red-300 to-blue-400'
+                        : isEmerald
+                        ? 'text-emerald-400'
+                        : 'text-blue-400'
                     }`}
                   >
                     {slide.subtitle}
@@ -132,8 +200,13 @@ export function HeroSlider() {
                         key={spec.label}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-slate-200 text-xs font-medium"
                       >
-                        <span className="text-blue-400">
-                          {specIcons[spec.label] || <Sparkles className="w-3.5 h-3.5" />}
+                        <span className={isChristmas ? 'text-amber-300' : 'text-blue-400'}>
+                          {specIcons[spec.label] ||
+                            (isChristmas ? (
+                              <Gift className="w-3.5 h-3.5" />
+                            ) : (
+                              <Sparkles className="w-3.5 h-3.5" />
+                            ))}
                         </span>
                         {spec.label}
                       </div>
@@ -144,7 +217,11 @@ export function HeroSlider() {
                 <div className="flex flex-wrap items-center gap-3 mt-7">
                   <Link
                     to={ctaHref}
-                    className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-lg shadow-blue-600/25 transition-all hover:-translate-y-0.5"
+                    className={`inline-flex items-center gap-2 text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-lg transition-all hover:-translate-y-0.5 ${
+                      isChristmas
+                        ? 'bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-500 hover:to-blue-500 shadow-red-600/20'
+                        : 'bg-blue-600 hover:bg-blue-500 shadow-blue-600/25'
+                    }`}
                   >
                     {slide.cta}
                     <ArrowUpRight className="w-4 h-4" />
@@ -162,13 +239,13 @@ export function HeroSlider() {
 
           {/* Right Product Showcase Card */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={`visual-${slide.id}`}
-                initial={{ opacity: 0, scale: 0.96, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: -8 }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, x: direction * 30, scale: 0.96 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={{ opacity: 0, x: direction * -30, scale: 0.96 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full max-w-md"
               >
                 <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-white/95 shadow-2xl aspect-[16/10]">
@@ -188,7 +265,11 @@ export function HeroSlider() {
                       <span className="text-xs text-slate-300 font-medium">
                         {activePricing.storage}
                       </span>
-                      <span className="tabular-price text-sm font-bold text-blue-400">
+                      <span
+                        className={`tabular-price text-sm font-bold ${
+                          isChristmas ? 'text-amber-300' : 'text-blue-400'
+                        }`}
+                      >
                         {activePricing.price}
                       </span>
                     </div>
@@ -231,21 +312,42 @@ export function HeroSlider() {
           </div>
         </div>
 
-        {/* Bottom Controls Bar */}
+        {/* Bottom Controls Bar with Live Auto-Slide Progress Indicator */}
         {activeSlides.length > 1 && (
           <div className="relative z-20 flex items-center justify-between px-6 sm:px-10 lg:px-14 pb-5">
             <div className="flex items-center gap-2">
-              {activeSlides.map((s, i) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  aria-label={`Go to slide ${i + 1}: ${s.title}`}
-                  onClick={() => setCurrent(i)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    i === safeIndex ? 'bg-blue-500 w-8' : 'bg-white/25 hover:bg-white/45 w-2'
-                  }`}
-                />
-              ))}
+              {activeSlides.map((s, i) => {
+                const isActive = i === safeIndex;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-label={`Go to slide ${i + 1}: ${s.title}`}
+                    onClick={() => {
+                      setDirection(i > safeIndex ? 1 : -1);
+                      setCurrent(i);
+                    }}
+                    className={`relative h-2 rounded-full overflow-hidden transition-all duration-300 ${
+                      isActive ? 'w-10 bg-white/25' : 'w-2 bg-white/25 hover:bg-white/45'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        key={`${s.id}-${paused ? 'paused' : 'play'}`}
+                        initial={{ width: '0%' }}
+                        animate={{ width: paused ? '40%' : '100%' }}
+                        transition={{
+                          duration: paused ? 0.2 : SLIDE_DURATION_MS / 1000,
+                          ease: 'linear',
+                        }}
+                        className={`block h-full rounded-full ${
+                          isChristmas ? 'bg-red-400' : 'bg-blue-500'
+                        }`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="flex items-center gap-2">
