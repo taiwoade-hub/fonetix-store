@@ -9,6 +9,11 @@ export default defineConfig({
   plugins: [inspectAttr(), react()],
   server: {
     port: 5063,
+    watch: {
+      usePolling: true,
+      interval: 300,
+      ignored: ["**/node_modules/**", "**/.git/**", "**/dist/**"],
+    },
   },
   preview: {
     port: 5063,

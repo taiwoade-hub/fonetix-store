@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import {
   Plus,
   Edit2,
@@ -181,20 +182,20 @@ export function SectionBuilder() {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/75 shadow-soft p-5 sm:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div className="bg-white rounded-2xl border border-slate-200/75 shadow-soft p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 mb-5">
         <div>
-          <h2 className="font-extrabold text-slate-900 text-xl">
+          <h2 className="font-extrabold text-slate-900 text-lg sm:text-xl">
             Storefront Sections ({sortedSections.length})
           </h2>
           <p className="text-xs text-slate-500">
-            Reorder homepage blocks, edit headings, toggle visibility, or create new custom product sections.
+            Reorder homepage blocks, edit headings, toggle visibility, or create new sections.
           </p>
         </div>
         <button
           type="button"
           onClick={() => openEditor()}
-          className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors shadow-xs shrink-0"
+          className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-3 sm:py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors shadow-xs shrink-0"
         >
           <Plus className="w-4 h-4" /> Create New Section
         </button>
@@ -206,7 +207,7 @@ export function SectionBuilder() {
           return (
             <div
               key={section.id}
-              className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border transition-all ${
+              className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all ${
                 section.visible
                   ? 'bg-white border-slate-200/80'
                   : 'bg-slate-50 border-slate-200/50 opacity-60'
@@ -217,7 +218,7 @@ export function SectionBuilder() {
                   {idx + 1}
                 </div>
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <h3 className="font-bold text-slate-900 text-sm truncate">
                       {section.title}
                     </h3>
@@ -228,7 +229,7 @@ export function SectionBuilder() {
                           : 'bg-slate-100 text-slate-500'
                       }`}
                     >
-                      {isCustom ? `Custom · ${section.filterMode}` : 'Core Section'}
+                      {isCustom ? `Custom · ${section.filterMode}` : 'Core'}
                     </span>
                     {!section.visible && (
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">
@@ -245,94 +246,117 @@ export function SectionBuilder() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  disabled={idx === 0}
-                  onClick={() => moveSection(section.id, 'up')}
-                  aria-label="Move section up"
-                  className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30"
-                >
-                  <ArrowUp className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  disabled={idx === sortedSections.length - 1}
-                  onClick={() => moveSection(section.id, 'down')}
-                  aria-label="Move section down"
-                  className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30"
-                >
-                  <ArrowDown className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    updateSection(section.id, { visible: !section.visible });
-                    toast.success(
-                      section.visible
-                        ? `Hidden "${section.title}"`
-                        : `Showing "${section.title}" on homepage`
-                    );
-                  }}
-                  aria-label="Toggle section visibility"
-                  className="p-2 rounded-lg hover:bg-slate-100"
-                >
-                  {section.visible ? (
-                    <Eye className="w-4 h-4 text-green-600" />
-                  ) : (
-                    <EyeOff className="w-4 h-4 text-slate-400" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEditor(section)}
-                  aria-label={`Edit ${section.title}`}
-                  className="p-2 rounded-lg text-blue-600 hover:bg-blue-50"
-                >
-                  <Edit2 className="w-4 h-4" />
-                </button>
-                {isCustom && (
+              <div className="flex items-center justify-between sm:justify-end gap-1.5 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => moveSection(section.id, 'up')}
+                    aria-label="Move section up"
+                    className="w-9 h-9 rounded-xl bg-slate-50 sm:bg-transparent text-slate-500 hover:bg-slate-100 disabled:opacity-30 flex items-center justify-center"
+                  >
+                    <ArrowUp className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === sortedSections.length - 1}
+                    onClick={() => moveSection(section.id, 'down')}
+                    aria-label="Move section down"
+                    className="w-9 h-9 rounded-xl bg-slate-50 sm:bg-transparent text-slate-500 hover:bg-slate-100 disabled:opacity-30 flex items-center justify-center"
+                  >
+                    <ArrowDown className="w-4 h-4" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
-                      if (window.confirm(`Delete custom section "${section.title}"?`)) {
-                        deleteSection(section.id);
-                        toast.success('Section deleted');
-                      }
+                      updateSection(section.id, { visible: !section.visible });
+                      toast.success(
+                        section.visible
+                          ? `Hidden "${section.title}"`
+                          : `Showing "${section.title}" on homepage`
+                      );
                     }}
-                    aria-label={`Delete ${section.title}`}
-                    className="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                    aria-label="Toggle section visibility"
+                    className="w-9 h-9 rounded-xl bg-slate-50 sm:bg-transparent hover:bg-slate-100 flex items-center justify-center"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    {section.visible ? (
+                      <Eye className="w-4 h-4 text-green-600" />
+                    ) : (
+                      <EyeOff className="w-4 h-4 text-slate-400" />
+                    )}
                   </button>
-                )}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openEditor(section)}
+                    aria-label={`Edit ${section.title}`}
+                    className="inline-flex items-center gap-1 px-3 py-2 sm:p-2 rounded-xl bg-blue-600 sm:bg-transparent text-white sm:text-blue-600 sm:hover:bg-blue-50 text-xs font-semibold"
+                  >
+                    <Edit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    <span className="sm:hidden">Edit</span>
+                  </button>
+                  {isCustom && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm(`Delete custom section "${section.title}"?`)) {
+                          deleteSection(section.id);
+                          toast.success('Section deleted');
+                        }
+                      }}
+                      aria-label={`Delete ${section.title}`}
+                      className="w-9 h-9 rounded-xl bg-red-50 sm:bg-transparent text-red-600 sm:hover:bg-red-50 flex items-center justify-center"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Create / Edit Modal */}
+      {/* Create / Edit Bottom-Sheet Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-blue-600" />
-                <h3 className="font-bold text-slate-900 text-lg">
-                  {editing ? `Edit "${editing.title}"` : 'Create New Storefront Section'}
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/55 backdrop-blur-sm"
+          onClick={() => setModalOpen(false)}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden"
+          >
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1">
+              <span className="w-10 h-1 rounded-full bg-slate-200" />
+            </div>
+
+            <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100">
+              <div className="flex items-center gap-2 min-w-0">
+                <Layers className="w-4 h-4 text-blue-600 shrink-0" />
+                <h3 className="font-bold text-slate-900 text-base sm:text-lg truncate">
+                  {editing ? `Edit "${editing.title}"` : 'Create Storefront Section'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-2 rounded-xl hover:bg-slate-100 text-slate-400"
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-6 overflow-y-auto space-y-4">
+            <form
+              id="section-builder-form"
+              onSubmit={handleSave}
+              className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4"
+            >
               {!editing && (
                 <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1">
@@ -342,28 +366,28 @@ export function SectionBuilder() {
                     <button
                       type="button"
                       onClick={() => applyTemplate('black-friday')}
-                      className="px-3 py-1.5 rounded-xl bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800"
+                      className="px-3 py-2 rounded-xl bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800"
                     >
                       Black Friday
                     </button>
                     <button
                       type="button"
                       onClick={() => applyTemplate('tvs')}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:border-blue-400"
+                      className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:border-blue-400"
                     >
                       Smart TVs
                     </button>
                     <button
                       type="button"
                       onClick={() => applyTemplate('solar')}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:border-blue-400"
+                      className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:border-blue-400"
                     >
                       Solar & Backup Power
                     </button>
                     <button
                       type="button"
                       onClick={() => applyTemplate('wifi')}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:border-blue-400"
+                      className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:border-blue-400"
                     >
                       5G & Wi-Fi Routers
                     </button>
@@ -378,7 +402,7 @@ export function SectionBuilder() {
                     required
                     value={form.title}
                     onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
                 <div>
@@ -387,7 +411,7 @@ export function SectionBuilder() {
                     value={form.eyebrow}
                     onChange={(e) => setForm((f) => ({ ...f, eyebrow: e.target.value }))}
                     placeholder="e.g. Seasonal Drop"
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
               </div>
@@ -398,7 +422,7 @@ export function SectionBuilder() {
                   value={form.subtitle}
                   onChange={(e) => setForm((f) => ({ ...f, subtitle: e.target.value }))}
                   placeholder="Short description shown under the title"
-                  className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                  className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                 />
               </div>
 
@@ -415,7 +439,7 @@ export function SectionBuilder() {
                             filterMode: e.target.value as SectionFilterMode,
                           }))
                         }
-                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"
+                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm bg-white"
                       >
                         <option value="category">By Category</option>
                         <option value="black-friday">Black Friday Items</option>
@@ -436,7 +460,7 @@ export function SectionBuilder() {
                             theme: e.target.value as NonNullable<StorefrontSection['theme']>,
                           }))
                         }
-                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"
+                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm bg-white"
                       >
                         <option value="light">Clean Light</option>
                         <option value="blue-tint">Soft Blue Tint</option>
@@ -452,7 +476,7 @@ export function SectionBuilder() {
                         onChange={(e) =>
                           setForm((f) => ({ ...f, maxItems: Number(e.target.value) }))
                         }
-                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"
+                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm bg-white"
                       >
                         <option value={4}>4 Items</option>
                         <option value={8}>8 Items</option>
@@ -467,7 +491,7 @@ export function SectionBuilder() {
                       <select
                         value={form.filterValue}
                         onChange={(e) => setForm((f) => ({ ...f, filterValue: e.target.value }))}
-                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"
+                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm bg-white"
                       >
                         {categories.map((c) => (
                           <option key={c.id} value={c.name}>
@@ -485,7 +509,7 @@ export function SectionBuilder() {
                         value={form.filterValue}
                         onChange={(e) => setForm((f) => ({ ...f, filterValue: e.target.value }))}
                         placeholder="e.g. Samsung, LG, EcoWatt, TP-Link"
-                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                       />
                     </div>
                   )}
@@ -501,15 +525,17 @@ export function SectionBuilder() {
                           return (
                             <label
                               key={p.id}
-                              className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs cursor-pointer transition-colors ${
-                                checked ? 'bg-blue-50 text-blue-700 font-semibold' : 'hover:bg-white text-slate-700'
+                              className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs cursor-pointer transition-colors ${
+                                checked
+                                  ? 'bg-blue-50 text-blue-700 font-semibold'
+                                  : 'hover:bg-white text-slate-700'
                               }`}
                             >
                               <input
                                 type="checkbox"
                                 checked={checked}
                                 onChange={() => toggleManualProduct(p.id)}
-                                className="accent-blue-600"
+                                className="accent-blue-600 w-4 h-4 shrink-0"
                               />
                               <span className="truncate">{p.name}</span>
                             </label>
@@ -519,13 +545,13 @@ export function SectionBuilder() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="text-xs font-semibold text-slate-600">CTA Button Text</label>
                       <input
                         value={form.ctaText}
                         onChange={(e) => setForm((f) => ({ ...f, ctaText: e.target.value }))}
-                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                       />
                     </div>
                     <div>
@@ -533,30 +559,31 @@ export function SectionBuilder() {
                       <input
                         value={form.ctaLink}
                         onChange={(e) => setForm((f) => ({ ...f, ctaLink: e.target.value }))}
-                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                        className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                       />
                     </div>
                   </div>
                 </>
               )}
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 text-sm font-semibold text-slate-600"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700"
-                >
-                  {editing ? 'Save Section' : 'Publish Section'}
-                </button>
-              </div>
             </form>
-          </div>
+
+            <div className="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center gap-2.5 safe-area-pb">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="flex-1 sm:flex-none px-4 py-3 sm:py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="section-builder-form"
+                className="flex-1 sm:flex-none sm:ml-auto px-5 py-3 sm:py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700"
+              >
+                {editing ? 'Save Section' : 'Publish Section'}
+              </button>
+            </div>
+          </motion.div>
         </div>
       )}
     </div>

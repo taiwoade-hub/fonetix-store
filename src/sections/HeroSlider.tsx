@@ -257,7 +257,9 @@ export function HeroSlider() {
                     height={400}
                     containerClassName="w-full h-full"
                     className={`w-full h-full ${
-                      slide.image.includes('/hero/') ? 'object-cover' : 'object-contain p-4'
+                      slide.image.includes('/hero/') || slide.image.startsWith('data:image/')
+                        ? 'object-cover'
+                        : 'object-contain p-4'
                     }`}
                   />
                   {activePricing && (

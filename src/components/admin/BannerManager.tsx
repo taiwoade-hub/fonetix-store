@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Plus,
   Edit2,
@@ -13,25 +14,16 @@ import {
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { SmartImage } from '../SmartImage';
+import { ImageDropzone } from './ImageDropzone';
+import { STUDIO_BANNER_IMAGES } from './studioImages';
 import type { HeroSlide, PromoBanner } from '../../types';
 import { toast } from 'sonner';
-
-const BANNER_IMAGES = [
-  { label: 'Christmas Santa', url: '/images/hero/christmas-santa-tech.jpg' },
-  { label: 'OLED Smart TV', url: '/images/products/smart-tv-oled.jpg' },
-  { label: 'Solar Inverter', url: '/images/products/solar-inverter-home.jpg' },
-  { label: 'Solar Station', url: '/images/products/solar-station-kit.jpg' },
-  { label: 'Wi-Fi 6 Router', url: '/images/products/wifi-router-ax.jpg' },
-  { label: '5G CPE Router', url: '/images/products/router-5g-cpe.jpg' },
-  { label: 'Galaxy S24 Hero', url: '/images/hero/hero-samsung.jpg' },
-  { label: 'iPhone Hero', url: '/images/hero/hero-iphone.jpg' },
-  { label: 'MacBook Hero', url: '/images/hero/hero-laptop.jpg' },
-];
 
 export function BannerManager() {
   const {
     heroSlides,
     promoBanners,
+    products,
     addHeroSlide,
     updateHeroSlide,
     deleteHeroSlide,
@@ -48,30 +40,29 @@ export function BannerManager() {
   const [editingPromo, setEditingPromo] = useState<PromoBanner | null>(null);
   const [promoModalOpen, setPromoModalOpen] = useState(false);
 
-  // Hero form state
   const [heroForm, setHeroForm] = useState({
-    badge: 'BLACK FRIDAY LIVE',
+    badge: 'SANTA TECH GIFT DROP',
     title: '',
     subtitle: '',
     description: '',
     cta: 'Shop Now',
-    ctaLink: '/products?blackfriday=true',
-    image: '/images/products/smart-tv-oled.jpg',
-    accent: 'blue' as NonNullable<HeroSlide['accent']>,
+    ctaLink: '/products?deal=true',
+    image: '/images/hero/christmas-santa-tech.jpg',
+    accent: 'christmas' as NonNullable<HeroSlide['accent']>,
     specsText: 'Up to 35% Off, Free Delivery ₦200k+, Verified Warranty',
     active: true,
   });
 
-  // Promo form state
   const [promoForm, setPromoForm] = useState({
     badge: 'SPECIAL CAMPAIGN',
     discountTag: 'UP TO 30% OFF',
     title: '',
     subtitle: '',
     ctaText: 'Shop Deals',
-    ctaLink: '/products?blackfriday=true',
-    image: '/images/products/solar-station-kit.jpg',
-    theme: 'black-friday' as PromoBanner['theme'],
+    ctaLink: '/products?deal=true',
+    image: '/images/hero/christmas-santa-tech.jpg',
+    featuredProductIds: [] as string[],
+    theme: 'christmas' as PromoBanner['theme'],
     placement: 'after-categories' as PromoBanner['placement'],
     active: true,
   });
@@ -94,15 +85,15 @@ export function BannerManager() {
     } else {
       setEditingHero(null);
       setHeroForm({
-        badge: 'BLACK FRIDAY EXCLUSIVE',
-        title: 'Black Friday',
-        subtitle: 'Up to 40% Off',
-        description: 'Unbeatable deals across Smart TVs, Solar Backup Kits, and 5G Routers.',
-        cta: 'Shop Black Friday',
-        ctaLink: '/products?blackfriday=true',
-        image: '/images/products/smart-tv-oled.jpg',
-        accent: 'black-friday',
-        specsText: 'Up to 40% Off, Free Delivery ₦200k+, Original Warranty',
+        badge: 'CHRISTMAS HOLIDAY DROP',
+        title: 'Holiday Tech',
+        subtitle: 'Up to 35% Off',
+        description: 'Unwrap massive holiday savings on Smart TVs, Solar Kits, and 5G Routers.',
+        cta: 'Shop Holiday Deals',
+        ctaLink: '/products?deal=true',
+        image: '/images/hero/christmas-santa-tech.jpg',
+        accent: 'christmas',
+        specsText: 'Up to 35% Off, Free Delivery ₦200k+, Original Warranty',
         active: true,
       });
     }
@@ -111,6 +102,11 @@ export function BannerManager() {
 
   const saveHero = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!heroForm.image) {
+      toast.error('Please upload or choose a banner image');
+      return;
+    }
+
     const specs = heroForm.specsText
       .split(',')
       .map((s) => s.trim())
@@ -124,7 +120,7 @@ export function BannerManager() {
       description: heroForm.description.trim(),
       cta: heroForm.cta.trim() || 'Shop Now',
       ctaLink: heroForm.ctaLink.trim() || '/products',
-      image: heroForm.image.trim(),
+      image: heroForm.image,
       accent: heroForm.accent,
       specs,
       active: heroForm.active,
@@ -136,7 +132,7 @@ export function BannerManager() {
       toast.success('Hero banner updated');
     } else {
       addHeroSlide(payload);
-      toast.success('New hero banner added to storefront');
+      toast.success('New hero banner published to storefront');
     }
     setHeroModalOpen(false);
   };
@@ -151,7 +147,8 @@ export function BannerManager() {
         subtitle: banner.subtitle,
         ctaText: banner.ctaText,
         ctaLink: banner.ctaLink,
-        image: banner.image || '/images/products/solar-station-kit.jpg',
+        image: banner.image || '/images/hero/christmas-santa-tech.jpg',
+        featuredProductIds: banner.featuredProductIds || [],
         theme: banner.theme,
         placement: banner.placement,
         active: banner.active,
@@ -159,19 +156,30 @@ export function BannerManager() {
     } else {
       setEditingPromo(null);
       setPromoForm({
-        badge: 'BLACK FRIDAY FLASH',
+        badge: "SANTA'S HOLIDAY PICK",
         discountTag: 'SAVE 35%',
-        title: 'Black Friday Home Tech Event',
-        subtitle: 'Limited stock on 4K Smart TVs, 24/7 Lithium Solar Kits, and 5G Wi-Fi Routers.',
-        ctaText: 'Shop Black Friday',
-        ctaLink: '/products?blackfriday=true',
-        image: '/images/products/smart-tv-uhd.jpg',
-        theme: 'black-friday',
+        title: 'Festive Home Tech Event',
+        subtitle:
+          'Auto-sliding festive deals on 4K Smart TVs, Lithium Solar Kits, and 5G Wi-Fi Routers.',
+        ctaText: 'Shop Holiday Deals',
+        ctaLink: '/products?deal=true',
+        image: '/images/hero/christmas-santa-tech.jpg',
+        featuredProductIds: ['2', '17', '20', '24'],
+        theme: 'christmas',
         placement: 'after-categories',
         active: true,
       });
     }
     setPromoModalOpen(true);
+  };
+
+  const toggleFeaturedProduct = (id: string) => {
+    setPromoForm((prev) => ({
+      ...prev,
+      featuredProductIds: prev.featuredProductIds.includes(id)
+        ? prev.featuredProductIds.filter((pid) => pid !== id)
+        : [...prev.featuredProductIds, id],
+    }));
   };
 
   const savePromo = (e: React.FormEvent) => {
@@ -183,7 +191,9 @@ export function BannerManager() {
       subtitle: promoForm.subtitle.trim(),
       ctaText: promoForm.ctaText.trim() || 'Explore',
       ctaLink: promoForm.ctaLink.trim() || '/products',
-      image: promoForm.image.trim() || undefined,
+      image: promoForm.image || undefined,
+      featuredProductIds:
+        promoForm.featuredProductIds.length > 0 ? promoForm.featuredProductIds : undefined,
       theme: promoForm.theme,
       placement: promoForm.placement,
       active: promoForm.active,
@@ -201,50 +211,49 @@ export function BannerManager() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="bg-white rounded-2xl border border-slate-200/75 shadow-soft p-5 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+      <div className="bg-white rounded-2xl border border-slate-200/75 shadow-soft p-4 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 mb-5">
           <div>
-            <h2 className="font-extrabold text-slate-900 text-xl">Banners & Hero Studio</h2>
+            <h2 className="font-extrabold text-slate-900 text-lg sm:text-xl">
+              Banners & Hero Studio
+            </h2>
             <p className="text-xs text-slate-500">
-              Create, customize, reorder, or launch Black Friday hero slides and promo banners live.
+              Drag & drop banner art, reorder slides, and manage auto-sliding promo campaigns.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => (subTab === 'hero' ? openHeroEditor() : openPromoEditor())}
-              className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors shadow-xs"
-            >
-              <Plus className="w-4 h-4" />
-              {subTab === 'hero' ? 'New Hero Slide' : 'New Promo Banner'}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => (subTab === 'hero' ? openHeroEditor() : openPromoEditor())}
+            className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-4 py-3 sm:py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors shadow-xs shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            {subTab === 'hero' ? 'New Hero Slide' : 'New Promo Banner'}
+          </button>
         </div>
 
         {/* Subtabs */}
-        <div className="flex items-center gap-2 border-b border-slate-100 pb-4 mb-5">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 border-b border-slate-100 pb-4 mb-5">
           <button
             type="button"
             onClick={() => setSubTab('hero')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+            className={`px-3.5 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
               subTab === 'hero'
                 ? 'bg-slate-900 text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
             }`}
           >
-            Hero Carousel Slides ({heroSlides.length})
+            Hero Slides ({heroSlides.length})
           </button>
           <button
             type="button"
             onClick={() => setSubTab('promo')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+            className={`px-3.5 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
               subTab === 'promo'
                 ? 'bg-slate-900 text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
             }`}
           >
-            Promotional Banners ({promoBanners.length})
+            Promo Banners ({promoBanners.length})
           </button>
         </div>
 
@@ -254,13 +263,13 @@ export function BannerManager() {
             {heroSlides.map((slide, idx) => (
               <div
                 key={slide.id}
-                className={`flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl border transition-all ${
+                className={`flex flex-col sm:flex-row sm:items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl border transition-all ${
                   slide.active !== false
                     ? 'bg-white border-slate-200/80'
                     : 'bg-slate-50 border-slate-200/50 opacity-65'
                 }`}
               >
-                <div className="w-full sm:w-28 h-20 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0">
+                <div className="w-full sm:w-28 h-28 sm:h-20 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0">
                   <SmartImage
                     src={slide.image}
                     alt={slide.title}
@@ -269,7 +278,7 @@ export function BannerManager() {
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
                     <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
                       {slide.badge}
                     </span>
@@ -286,66 +295,75 @@ export function BannerManager() {
                   <h3 className="font-bold text-slate-900 truncate">
                     {slide.title} <span className="text-blue-600">{slide.subtitle}</span>
                   </h3>
-                  <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">{slide.description}</p>
+                  <p className="text-xs text-slate-500 line-clamp-2 sm:line-clamp-1 mt-0.5">
+                    {slide.description}
+                  </p>
                 </div>
 
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => moveHeroSlide(slide.id, 'up')}
-                    aria-label="Move slide up"
-                    className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30"
-                  >
-                    <ArrowUp className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === heroSlides.length - 1}
-                    onClick={() => moveHeroSlide(slide.id, 'down')}
-                    aria-label="Move slide down"
-                    className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30"
-                  >
-                    <ArrowDown className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      updateHeroSlide(slide.id, { active: slide.active === false });
-                      toast.success(
-                        slide.active === false ? 'Hero slide enabled' : 'Hero slide hidden'
-                      );
-                    }}
-                    aria-label="Toggle visibility"
-                    className="p-2 rounded-lg text-slate-600 hover:bg-slate-100"
-                  >
-                    {slide.active !== false ? (
-                      <Eye className="w-4 h-4 text-green-600" />
-                    ) : (
-                      <EyeOff className="w-4 h-4" />
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openHeroEditor(slide)}
-                    aria-label="Edit hero slide"
-                    className="p-2 rounded-lg text-blue-600 hover:bg-blue-50"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (window.confirm(`Delete hero slide "${slide.title}"?`)) {
-                        deleteHeroSlide(slide.id);
-                        toast.success('Hero slide deleted');
-                      }
-                    }}
-                    aria-label="Delete hero slide"
-                    className="p-2 rounded-lg text-red-600 hover:bg-red-50"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                {/* Touch-Friendly Controls */}
+                <div className="flex items-center justify-between sm:justify-end gap-1.5 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => moveHeroSlide(slide.id, 'up')}
+                      aria-label="Move slide up"
+                      className="w-9 h-9 rounded-xl bg-slate-50 sm:bg-transparent text-slate-500 hover:bg-slate-100 disabled:opacity-30 flex items-center justify-center"
+                    >
+                      <ArrowUp className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === heroSlides.length - 1}
+                      onClick={() => moveHeroSlide(slide.id, 'down')}
+                      aria-label="Move slide down"
+                      className="w-9 h-9 rounded-xl bg-slate-50 sm:bg-transparent text-slate-500 hover:bg-slate-100 disabled:opacity-30 flex items-center justify-center"
+                    >
+                      <ArrowDown className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateHeroSlide(slide.id, { active: slide.active === false });
+                        toast.success(
+                          slide.active === false ? 'Hero slide enabled' : 'Hero slide hidden'
+                        );
+                      }}
+                      aria-label="Toggle visibility"
+                      className="w-9 h-9 rounded-xl bg-slate-50 sm:bg-transparent text-slate-600 hover:bg-slate-100 flex items-center justify-center"
+                    >
+                      {slide.active !== false ? (
+                        <Eye className="w-4 h-4 text-green-600" />
+                      ) : (
+                        <EyeOff className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openHeroEditor(slide)}
+                      aria-label="Edit hero slide"
+                      className="inline-flex items-center gap-1 px-3 py-2 sm:p-2 rounded-xl bg-blue-600 sm:bg-transparent text-white sm:text-blue-600 sm:hover:bg-blue-50 text-xs font-semibold"
+                    >
+                      <Edit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <span className="sm:hidden">Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm(`Delete hero slide "${slide.title}"?`)) {
+                          deleteHeroSlide(slide.id);
+                          toast.success('Hero slide deleted');
+                        }
+                      }}
+                      aria-label="Delete hero slide"
+                      className="w-9 h-9 rounded-xl bg-red-50 sm:bg-transparent text-red-600 sm:hover:bg-red-50 flex items-center justify-center"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -366,11 +384,11 @@ export function BannerManager() {
               >
                 <div className="flex gap-3.5">
                   {banner.image ? (
-                    <div className="w-20 h-20 rounded-xl bg-slate-50 border border-slate-100 p-1.5 shrink-0">
+                    <div className="w-20 h-20 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden shrink-0">
                       <SmartImage
                         src={banner.image}
                         alt={banner.title}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full object-cover"
                       />
                     </div>
                   ) : (
@@ -400,14 +418,14 @@ export function BannerManager() {
                   <span className="text-[11px] font-semibold text-slate-400">
                     Theme: <strong className="text-slate-600">{banner.theme}</strong>
                   </span>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => {
                         updatePromoBanner(banner.id, { active: !banner.active });
                         toast.success(banner.active ? 'Banner hidden' : 'Banner live');
                       }}
-                      className="p-1.5 rounded-lg hover:bg-slate-100"
+                      className="w-9 h-9 rounded-xl bg-slate-50 sm:bg-transparent hover:bg-slate-100 flex items-center justify-center"
                     >
                       {banner.active ? (
                         <Eye className="w-4 h-4 text-green-600" />
@@ -418,9 +436,10 @@ export function BannerManager() {
                     <button
                       type="button"
                       onClick={() => openPromoEditor(banner)}
-                      className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50"
+                      className="inline-flex items-center gap-1 px-3 py-2 sm:p-2 rounded-xl bg-blue-600 sm:bg-transparent text-white sm:text-blue-600 sm:hover:bg-blue-50 text-xs font-semibold"
                     >
-                      <Edit2 className="w-4 h-4" />
+                      <Edit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <span className="sm:hidden">Edit</span>
                     </button>
                     <button
                       type="button"
@@ -430,7 +449,7 @@ export function BannerManager() {
                           toast.success('Promo banner deleted');
                         }
                       }}
-                      className="p-1.5 rounded-lg text-red-600 hover:bg-red-50"
+                      className="w-9 h-9 rounded-xl bg-red-50 sm:bg-transparent text-red-600 sm:hover:bg-red-50 flex items-center justify-center"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -442,24 +461,49 @@ export function BannerManager() {
         )}
       </div>
 
-      {/* Hero Modal */}
+      {/* Hero Modal (Bottom Sheet on Mobile) */}
       {heroModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-lg">
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/55 backdrop-blur-sm"
+          onClick={() => setHeroModalOpen(false)}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full sm:max-w-xl max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden"
+          >
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1">
+              <span className="w-10 h-1 rounded-full bg-slate-200" />
+            </div>
+
+            <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100">
+              <h3 className="font-bold text-slate-900 text-base sm:text-lg">
                 {editingHero ? 'Edit Hero Banner' : 'Create Hero Banner'}
               </h3>
               <button
                 type="button"
                 onClick={() => setHeroModalOpen(false)}
-                className="p-2 rounded-xl hover:bg-slate-100 text-slate-400"
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={saveHero} className="p-6 overflow-y-auto space-y-4">
+            <form
+              id="hero-banner-form"
+              onSubmit={saveHero}
+              className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4"
+            >
+              <ImageDropzone
+                label="Hero Banner Visual"
+                value={heroForm.image}
+                onChange={(url) => setHeroForm((f) => ({ ...f, image: url }))}
+                presets={STUDIO_BANNER_IMAGES}
+                aspect="wide"
+              />
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-600">Top Badge *</label>
@@ -467,7 +511,7 @@ export function BannerManager() {
                     required
                     value={heroForm.badge}
                     onChange={(e) => setHeroForm((f) => ({ ...f, badge: e.target.value }))}
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
                 <div>
@@ -480,7 +524,7 @@ export function BannerManager() {
                         accent: e.target.value as NonNullable<HeroSlide['accent']>,
                       }))
                     }
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm bg-white"
                   >
                     <option value="blue">Royal Blue</option>
                     <option value="christmas">Christmas / Santa Holiday</option>
@@ -498,8 +542,8 @@ export function BannerManager() {
                     required
                     value={heroForm.title}
                     onChange={(e) => setHeroForm((f) => ({ ...f, title: e.target.value }))}
-                    placeholder="e.g. Black Friday"
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    placeholder="e.g. Christmas Mega"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
                 <div>
@@ -508,8 +552,8 @@ export function BannerManager() {
                     required
                     value={heroForm.subtitle}
                     onChange={(e) => setHeroForm((f) => ({ ...f, subtitle: e.target.value }))}
-                    placeholder="e.g. Mega Tech Drop"
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    placeholder="e.g. Holiday Sale"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
               </div>
@@ -531,7 +575,7 @@ export function BannerManager() {
                   <input
                     value={heroForm.cta}
                     onChange={(e) => setHeroForm((f) => ({ ...f, cta: e.target.value }))}
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
                 <div>
@@ -539,8 +583,8 @@ export function BannerManager() {
                   <input
                     value={heroForm.ctaLink}
                     onChange={(e) => setHeroForm((f) => ({ ...f, ctaLink: e.target.value }))}
-                    placeholder="/products?blackfriday=true"
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    placeholder="/products?deal=true"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
               </div>
@@ -552,77 +596,77 @@ export function BannerManager() {
                 <input
                   value={heroForm.specsText}
                   onChange={(e) => setHeroForm((f) => ({ ...f, specsText: e.target.value }))}
-                  className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                  className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                 />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-600">Banner Image</label>
-                <input
-                  required
-                  value={heroForm.image}
-                  onChange={(e) => setHeroForm((f) => ({ ...f, image: e.target.value }))}
-                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
-                />
-                <div className="flex flex-wrap gap-1.5">
-                  {BANNER_IMAGES.map((img) => (
-                    <button
-                      key={img.url}
-                      type="button"
-                      onClick={() => setHeroForm((f) => ({ ...f, image: img.url }))}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
-                        heroForm.image === img.url
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {img.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setHeroModalOpen(false)}
-                  className="px-4 py-2 text-sm font-semibold text-slate-600"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700"
-                >
-                  {editingHero ? 'Save Slide' : 'Publish Slide'}
-                </button>
               </div>
             </form>
-          </div>
+
+            <div className="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center gap-2.5 safe-area-pb">
+              <button
+                type="button"
+                onClick={() => setHeroModalOpen(false)}
+                className="flex-1 sm:flex-none px-4 py-3 sm:py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="hero-banner-form"
+                className="flex-1 sm:flex-none sm:ml-auto px-5 py-3 sm:py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700"
+              >
+                {editingHero ? 'Save Slide' : 'Publish Slide'}
+              </button>
+            </div>
+          </motion.div>
         </div>
       )}
 
-      {/* Promo Modal */}
+      {/* Promo Modal (Bottom Sheet on Mobile) */}
       {promoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/55 backdrop-blur-sm"
+          onClick={() => setPromoModalOpen(false)}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full sm:max-w-xl max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden"
+          >
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1">
+              <span className="w-10 h-1 rounded-full bg-slate-200" />
+            </div>
+
+            <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-blue-600" />
-                <h3 className="font-bold text-slate-900 text-lg">
+                <h3 className="font-bold text-slate-900 text-base sm:text-lg">
                   {editingPromo ? 'Edit Promo Banner' : 'Create Promo Banner'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setPromoModalOpen(false)}
-                className="p-2 rounded-xl hover:bg-slate-100 text-slate-400"
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={savePromo} className="p-6 overflow-y-auto space-y-4">
+            <form
+              id="promo-banner-form"
+              onSubmit={savePromo}
+              className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4"
+            >
+              <ImageDropzone
+                label="Banner Fallback Image"
+                value={promoForm.image}
+                onChange={(url) => setPromoForm((f) => ({ ...f, image: url }))}
+                presets={STUDIO_BANNER_IMAGES}
+                aspect="wide"
+              />
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-slate-600">Badge *</label>
@@ -630,7 +674,7 @@ export function BannerManager() {
                     required
                     value={promoForm.badge}
                     onChange={(e) => setPromoForm((f) => ({ ...f, badge: e.target.value }))}
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
                 <div>
@@ -638,8 +682,8 @@ export function BannerManager() {
                   <input
                     value={promoForm.discountTag}
                     onChange={(e) => setPromoForm((f) => ({ ...f, discountTag: e.target.value }))}
-                    placeholder="e.g. UP TO 35% OFF"
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    placeholder="UP TO 35% OFF"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
               </div>
@@ -650,7 +694,7 @@ export function BannerManager() {
                   required
                   value={promoForm.title}
                   onChange={(e) => setPromoForm((f) => ({ ...f, title: e.target.value }))}
-                  className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                  className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                 />
               </div>
 
@@ -671,7 +715,7 @@ export function BannerManager() {
                   <input
                     value={promoForm.ctaText}
                     onChange={(e) => setPromoForm((f) => ({ ...f, ctaText: e.target.value }))}
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
                 <div>
@@ -679,7 +723,7 @@ export function BannerManager() {
                   <input
                     value={promoForm.ctaLink}
                     onChange={(e) => setPromoForm((f) => ({ ...f, ctaLink: e.target.value }))}
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm"
                   />
                 </div>
                 <div>
@@ -692,7 +736,7 @@ export function BannerManager() {
                         theme: e.target.value as PromoBanner['theme'],
                       }))
                     }
-                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white"
+                    className="mt-1 w-full border border-slate-200 rounded-xl px-3.5 py-3 text-sm bg-white"
                   >
                     <option value="christmas">Christmas / Santa Holiday</option>
                     <option value="black-friday">Black Friday Dark</option>
@@ -703,48 +747,54 @@ export function BannerManager() {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-600">Visual Image</label>
-                <input
-                  value={promoForm.image}
-                  onChange={(e) => setPromoForm((f) => ({ ...f, image: e.target.value }))}
-                  className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm"
-                />
-                <div className="flex flex-wrap gap-1.5">
-                  {BANNER_IMAGES.map((img) => (
-                    <button
-                      key={img.url}
-                      type="button"
-                      onClick={() => setPromoForm((f) => ({ ...f, image: img.url }))}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
-                        promoForm.image === img.url
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      {img.label}
-                    </button>
-                  ))}
+              {/* Pick Auto-Sliding Products */}
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block mb-2">
+                  Auto-Sliding Featured Products ({promoForm.featuredProductIds.length} selected)
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto border border-slate-200 rounded-2xl p-2.5 bg-slate-50">
+                  {products.map((p) => {
+                    const checked = promoForm.featuredProductIds.includes(p.id);
+                    return (
+                      <label
+                        key={p.id}
+                        className={`flex items-center gap-2 px-2.5 py-2 rounded-xl text-xs cursor-pointer transition-colors ${
+                          checked
+                            ? 'bg-blue-50 text-blue-700 font-semibold'
+                            : 'hover:bg-white text-slate-700'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleFeaturedProduct(p.id)}
+                          className="accent-blue-600 w-4 h-4 shrink-0"
+                        />
+                        <span className="truncate">{p.name}</span>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setPromoModalOpen(false)}
-                  className="px-4 py-2 text-sm font-semibold text-slate-600"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700"
-                >
-                  {editingPromo ? 'Save Banner' : 'Publish Banner'}
-                </button>
-              </div>
             </form>
-          </div>
+
+            <div className="px-5 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center gap-2.5 safe-area-pb">
+              <button
+                type="button"
+                onClick={() => setPromoModalOpen(false)}
+                className="flex-1 sm:flex-none px-4 py-3 sm:py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="promo-banner-form"
+                className="flex-1 sm:flex-none sm:ml-auto px-5 py-3 sm:py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700"
+              >
+                {editingPromo ? 'Save Banner' : 'Publish Banner'}
+              </button>
+            </div>
+          </motion.div>
         </div>
       )}
     </div>
