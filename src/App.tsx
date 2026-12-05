@@ -9,6 +9,7 @@ import { WishlistProvider } from './context/WishlistContext';
 import { CartDrawer } from './components/CartDrawer';
 import { WishlistDrawer } from './components/WishlistDrawer';
 import { ProductQuickViewModal } from './components/ProductQuickViewModal';
+import { ADMIN_PORTAL_PATH } from './lib/security';
 import { Home } from './pages/Home';
 
 const Products = lazy(() =>
@@ -26,8 +27,8 @@ const Checkout = lazy(() =>
 const Login = lazy(() =>
   import('./pages/Login').then((m) => ({ default: m.Login }))
 );
-const AdminDashboard = lazy(() =>
-  import('./pages/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+const AdminPortal = lazy(() =>
+  import('./pages/AdminPortal').then((m) => ({ default: m.AdminPortal }))
 );
 
 function PageFallback() {
@@ -74,7 +75,8 @@ export default function App() {
                   <Route path="/cart" element={<Cart />} />
                   <Route path="/checkout" element={<Checkout />} />
                   <Route path="/login" element={<Login />} />
-                  <Route path="/admin" element={<AdminDashboard />} />
+                  {/* /admin intentionally returns 404; restricted console lives at non-public portal path */}
+                  <Route path={ADMIN_PORTAL_PATH} element={<AdminPortal />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </Suspense>

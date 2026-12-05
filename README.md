@@ -1,6 +1,6 @@
 # Phonetix Store (`fonetix-store`)
 
-> **Smart Tech. Smarter Prices.** — A fast, modern consumer electronics e-commerce storefront and live Admin Suite built with React 19, TypeScript, Vite, Tailwind CSS, and Framer Motion.
+> **Smart Tech. Smarter Prices.** — A fast, modern, security-hardened consumer electronics e-commerce storefront and mobile-first Admin Suite built with React 19, TypeScript, Vite, Tailwind CSS, and Framer Motion.
 
 [![Live Storefront](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563EB?style=for-the-badge)](https://taiwoade-hub.github.io/fonetix-store/)
 ![React 19](https://img.shields.io/badge/React-19-0F172A?style=for-the-badge&logo=react&logoColor=61DAFB)
@@ -14,89 +14,53 @@
 
 ### Modern Storefront
 - **7 Electronics Departments (26+ Products)**: Smartphones, Laptops, 4K OLED & Google Smart TVs, Solar & Hybrid Inverters, 5G & Wi-Fi 6 Routers, Accessories, and Smart Gadgets.
-- **Ultra-Modern Item Cards**: Tech spec micro-chips, persisted wishlist toggle, Quick View modal, Black Friday & Flash Deal badges, and a tactile **`+` quick-add button** that smoothly morphs into an inline **`- [qty] +`** stepper.
-- **Smart Shopping Flow**: Glassmorphic sticky header with instant live search dropdown, interactive category menu, split editorial hero showcase with live storage option pricing, slide-over Cart Drawer with `₦200,000` Free Nationwide Delivery progress bar, Wishlist Drawer, and validated Checkout with instant order confirmation.
-- **Mobile-First Navigation**: Frosted-glass bottom navigation bar with spring `layoutId` active indicator and responsive catalog filter drawer.
+- **Ultra-Modern Item Cards**: Tech spec micro-chips, persisted wishlist toggle, Quick View modal, Black Friday & Holiday badges, and a tactile **`+` quick-add button** that morphs smoothly into an inline **`- [qty] +`** stepper.
+- **Auto-Sliding Seasonal Campaigns**: Directional Hero Slider with live progress bar and Promo Banners with auto-sliding featured products and inline quick-add.
+- **Smart Shopping Flow**: Glassmorphic sticky header with instant live search dropdown, interactive category menu, Cart Drawer with `₦200,000` Free Nationwide Delivery progress bar, Wishlist Drawer, and validated Checkout.
 
 ### Performance-First Architecture
-- **Lightweight WebP Pipeline**: All product, category, and hero images are served via `<SmartImage>` as optimized WebP (`3 KB–27 KB`) with automatic JPEG fallbacks, lazy loading, async decoding, shimmer skeletons, and hero LCP preload.
-- **Code Splitting & Vendor Chunking**: Route-level `React.lazy` splitting with Vite manual chunks keeps the storefront bundle lean by isolating admin analytics (`recharts`) strictly to `/admin`.
-- **Smooth GPU Animations**: Pure CSS marquee animations (`AnnouncementBar`, `BrandCarousel`) and restrained Framer Motion transitions respecting `prefers-reduced-motion`.
+- **Lightweight WebP Pipeline**: Optimized WebP images (`3 KB–31 KB`) with JPEG fallbacks, lazy loading, async decoding, shimmer skeletons, and hero LCP preload.
+- **Code Splitting & Vendor Chunking**: Route-level `React.lazy` splitting keeps the Admin dashboard and `recharts` bundle completely unloaded on public storefront pages.
+- **GPU Animations**: Pure CSS marquee/snowfall animations and Framer Motion transitions respecting `prefers-reduced-motion`.
 
-### Full Admin Suite (`/admin`)
-- **Live Stat Dashboard**: Revenue, order volume, registered users, Black Friday catalog metrics, Weekly/Monthly revenue chart toggle, Sales by Department breakdown, Top Selling products, and Low Stock alerts with 1-click `+10` restock.
-- **Products & Campaigns**: Full CRUD product editor (pricing, discount auto-calc, specs, stock, image presets) plus 1-click inline **Black Friday** and **Flash Deal** toggles.
-- **Banners & Hero Studio**: Create, edit, reorder, or toggle Hero Carousel slides and Promotional Banners live.
-- **Storefront Section Builder**: Reorder homepage sections, toggle visibility, edit titles, or create new custom product showcase sections (by category, brand, Black Friday, Flash Deals, New Arrivals, or hand-picked items).
-- **Orders, Users & Settings**: Filter and update order statuses live, manage all admin/customer accounts (roles, status, lifetime spend), and customize the live top announcement ticker and store settings.
+### Security Architecture
+- **`/admin` Disabled (404)**: Common admin URLs (`/admin`, `/wp-admin`, `/dashboard`) return a generic 404 and never expose the console.
+- **Isolated Secret Console & 2-Step Gate**: Admin console lives at a non-public, env-configurable path (`VITE_ADMIN_PORTAL_PATH`), gated behind Email + Password + 6-Digit 2FA Passcode before the admin bundle is even loaded.
+- **Zero Plaintext Passwords & Zero `localStorage` Role Escalation**: Uses Web Crypto PBKDF2-HMAC-SHA256 (`150,000` iterations) with constant-time comparison, volatile in-memory HMAC-SHA256 signed sessions, 15-minute idle auto-lock, 30-minute max expiry, and 5-attempt brute-force lockout.
+- **Production Supabase Auth + RLS Ready**: Automatically switches to server-verified Supabase JWT (`app_metadata.role === 'admin'`) when `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY` are configured; includes [supabase/schema_security.sql](supabase/schema_security.sql).
+- **XSS, SVG, URL & Prototype-Pollution Defense**: Strict input/URL/image sanitizers (`javascript:` & `image/svg+xml` blocked), prototype-pollution-safe JSON parsing, zero `dangerouslySetInnerHTML`, production CSP injection (`vite.config.ts`), `public/_headers`, and `vercel.json`.
 
----
-
-## Demo Credentials
-
-| Role | Email | Password | Access |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `admin@phonetix.ng` | `admin123` | Full Storefront + `/admin` Suite |
-| **Customer** | `user@phonetix.ng` | `user123` | Storefront + Saved Session |
-
-*(The `/login` page also provides 1-click **Fill Admin** and **Fill Customer** shortcuts.)*
+### Mobile-First Admin Suite
+- **Drag-and-Drop Image Upload**: Client-side `<canvas>` WebP compression + visual Studio Gallery thumbnail picker (no raw file path inputs).
+- **Mobile Native UX**: Frosted mobile admin bottom bar, bottom-sheet modals, mobile Product/Order/User management cards, Hero & Promo Banner Studio, Homepage Section Builder, and live Security Audit Monitor.
 
 ---
 
 ## Getting Started
 
-### Prerequisites
-- **Node.js** `>= 20`
-- **npm** `>= 9`
-
-### Local Development
 ```bash
 git clone https://github.com/taiwoade-hub/fonetix-store.git
 cd fonetix-store
+cp .env.example .env
 npm install
 npm run dev
 ```
 
 The dev server starts on `http://localhost:5063`.
 
+### Production Security Setup (Recommended)
+1. Create a Supabase project and execute `supabase/schema_security.sql` in the SQL Editor.
+2. Assign `app_metadata.role = 'admin'` to your operator account via SQL (`service_role`).
+3. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and a private `VITE_ADMIN_PORTAL_PATH` in your deployment environment variables (never commit `.env`).
+
 ### Available Scripts
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` | Start local Vite development server on port `5063` |
-| `npm run build` | Type-check (`tsc -b`) and build optimized production bundle in `dist/` |
+| `npm run dev` | Start Vite dev server on port `5063` |
+| `npm run build` | Type-check (`tsc -b`) and build hardened production bundle with CSP in `dist/` |
 | `npm run preview` | Preview the production build locally on port `5063` |
 | `npm run lint` | Run ESLint across the codebase |
 | `npm run deploy` | Build and publish `dist/` to GitHub Pages (`gh-pages` branch) |
-
----
-
-## Project Structure
-
-```text
-├── public/
-│   └── images/               # Optimized WebP + JPEG fallback assets
-├── src/
-│   ├── components/
-│   │   ├── admin/            # ProductList, ProductFormModal, BannerManager,
-│   │   │                     # SectionBuilder, UsersManager, StoreSettingsPanel
-│   │   ├── CartDrawer.tsx
-│   │   ├── ProductCard.tsx
-│   │   ├── ProductQuickViewModal.tsx
-│   │   ├── SmartImage.tsx
-│   │   ├── StoreLayout.tsx
-│   │   └── WishlistDrawer.tsx
-│   ├── context/              # AuthContext, CartContext, DataContext, WishlistContext
-│   ├── data/                 # Seeded catalog (26+ items), banners, sections, users
-│   ├── hooks/                # Live rolling countdown & responsive hooks
-│   ├── lib/                  # Formatting, URL helpers, safe storage
-│   ├── pages/                # Home, Products, ProductDetail, Cart, Checkout, Login, AdminDashboard
-│   ├── sections/             # AnnouncementBar, Header, HeroSlider, PromoBannersSection,
-│   │                         # ShopByCategory, BestSelling, FlashDeals, CustomCollectionSection, Footer
-│   └── types/                # TypeScript domain models
-├── index.html
-├── tailwind.config.js
-└── vite.config.ts
-```
 
 ---
 

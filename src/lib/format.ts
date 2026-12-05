@@ -1,4 +1,5 @@
 import type { Product } from '../types';
+import { safeParseJson } from './security';
 
 export const FREE_DELIVERY_THRESHOLD = 200_000;
 
@@ -40,8 +41,7 @@ export function getProductSpecsPreview(product: Product): string[] {
 export function safeStorageGet<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    return safeParseJson<T>(raw, fallback);
   } catch {
     return fallback;
   }

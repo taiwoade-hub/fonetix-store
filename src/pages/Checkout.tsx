@@ -8,6 +8,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { formatPrice, FREE_DELIVERY_THRESHOLD } from '../lib/format';
+import { sanitizeText } from '../lib/security';
 import { toast } from 'sonner';
 
 type PaymentMethod = 'Paystack' | 'Flutterwave' | 'Pay on Delivery' | 'Bank Transfer';
@@ -82,8 +83,8 @@ export function Checkout() {
     setIsProcessing(true);
     setTimeout(() => {
       const created = addOrder({
-        customer: `${form.firstName.trim()} ${form.lastName.trim()}`,
-        email: form.email.trim(),
+        customer: sanitizeText(`${form.firstName} ${form.lastName}`, 80),
+        email: sanitizeText(form.email, 120).toLowerCase(),
         amount: finalTotal,
         payment: paymentMethod,
         status: 'Processing',
@@ -338,6 +339,9 @@ export function Checkout() {
                       <SmartImage
                         src={item.product.image}
                         alt={item.product.name}
+                        width={48}
+                        height={48}
+                        sizes="80px"
                         className="w-full h-full object-contain"
                       />
                     </div>

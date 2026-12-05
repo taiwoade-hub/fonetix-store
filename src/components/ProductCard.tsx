@@ -6,6 +6,7 @@ import type { Product } from '../types';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { formatPrice, getProductSpecsPreview } from '../lib/format';
+import { prefetchImages } from '../lib/imagePrefetch';
 import { SmartImage } from './SmartImage';
 import { toast } from 'sonner';
 
@@ -13,12 +14,14 @@ interface ProductCardProps {
   product: Product;
   index?: number;
   showDealProgress?: boolean;
+  priority?: boolean;
 }
 
 export function ProductCard({
   product,
   index = 0,
   showDealProgress = false,
+  priority = false,
 }: ProductCardProps) {
   const { items, addToCart, updateQuantity, setIsCartOpen } = useCart();
   const { isWishlisted, toggleWishlist, setQuickViewProduct } = useWishlist();
@@ -62,8 +65,14 @@ export function ProductCard({
       )
     : 0;
 
+  const handlePrefetchGallery = () => {
+    prefetchImages([product.image, ...(product.images || [])], 'full');
+  };
+
   return (
     <motion.article
+      onMouseEnter={handlePrefetchGallery}
+      onTouchStart={handlePrefetchGallery}
       initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
@@ -133,8 +142,10 @@ export function ProductCard({
           <SmartImage
             src={product.image}
             alt={product.name}
+            priority={priority}
             width={400}
             height={400}
+            sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 280px"
             containerClassName="w-full h-full rounded-xl"
             className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
           />

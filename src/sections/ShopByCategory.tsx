@@ -55,8 +55,10 @@ export function ShopByCategory({ section }: { section?: StorefrontSection }) {
                 <SmartImage
                   src={cat.image}
                   alt={cat.name}
+                  priority={i < 4}
                   width={320}
                   height={240}
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 24vw, 180px"
                   containerClassName="w-full h-full rounded-xl"
                   className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
                 />

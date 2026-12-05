@@ -13,6 +13,8 @@ import {
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { getCategoryUrl } from '../lib/format';
+import { sanitizeUrl } from '../lib/security';
+import { prefetchImage } from '../lib/imagePrefetch';
 import { SmartImage } from '../components/SmartImage';
 
 const SLIDE_DURATION_MS = 5500;
@@ -73,18 +75,29 @@ export function HeroSlider() {
     return () => clearInterval(timer);
   }, [next, paused, activeSlides.length]);
 
+  // Pre-warm next slide WebP so auto-transitions paint immediately with zero shimmer
+  useEffect(() => {
+    if (activeSlides.length <= 1) return;
+    const nextSlide = activeSlides[(safeIndex + 1) % activeSlides.length];
+    if (nextSlide?.image) {
+      prefetchImage(nextSlide.image, 'full');
+    }
+  }, [activeSlides, safeIndex]);
+
   if (activeSlides.length === 0) return null;
 
   const slide = activeSlides[safeIndex];
   const selectedTierIndex = selectedTierBySlide[slide.id] ?? 0;
   const activePricing = slide.pricing?.[selectedTierIndex];
-  const ctaHref =
+  const ctaHref = sanitizeUrl(
     slide.ctaLink ||
-    (slide.productId
-      ? `/product/${slide.productId}`
-      : slide.category
-      ? getCategoryUrl(slide.category)
-      : '/products');
+      (slide.productId
+        ? `/product/${slide.productId}`
+        : slide.category
+        ? getCategoryUrl(slide.category)
+        : '/products'),
+    '/products'
+  );
 
   const isChristmas = slide.accent === 'christmas';
   const isBlackFriday = slide.accent === 'black-friday';
@@ -255,6 +268,7 @@ export function HeroSlider() {
                     priority={safeIndex === 0}
                     width={640}
                     height={400}
+                    sizes="(max-width: 1024px) 92vw, 480px"
                     containerClassName="w-full h-full"
                     className={`w-full h-full ${
                       slide.image.includes('/hero/') || slide.image.startsWith('data:image/')

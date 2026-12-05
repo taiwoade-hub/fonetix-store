@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { ProductCard } from '../components/ProductCard';
 import { useData } from '../context/DataContext';
+import { sanitizeUrl } from '../lib/security';
 import type { StorefrontSection } from '../types';
 
 interface Props {
@@ -86,7 +87,7 @@ export function CustomCollectionSection({ section }: Props) {
             </div>
             {section.ctaLink && (
               <Link
-                to={section.ctaLink}
+                to={sanitizeUrl(section.ctaLink, '/products')}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-colors shrink-0 self-start sm:self-auto"
               >
                 {section.ctaText || 'View all'}
@@ -128,7 +129,7 @@ export function CustomCollectionSection({ section }: Props) {
           </div>
           {section.ctaLink && (
             <Link
-              to={section.ctaLink}
+              to={sanitizeUrl(section.ctaLink, '/products')}
               className="text-sm text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 font-semibold shrink-0 group"
             >
               {section.ctaText || 'View all'}

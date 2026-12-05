@@ -149,6 +149,7 @@ export function ProductDetail() {
                   src={images[selectedImage] || product.image}
                   alt={product.name}
                   priority
+                  sizes="(max-width: 1024px) 92vw, 560px"
                   className="w-full h-full object-contain"
                 />
               </motion.div>
@@ -167,7 +168,7 @@ export function ProductDetail() {
                         : 'border-slate-200/80 hover:border-slate-300'
                     }`}
                   >
-                    <SmartImage src={img} alt="" className="w-full h-full object-contain" />
+                    <SmartImage src={img} alt="" width={80} height={80} sizes="80px" className="w-full h-full object-contain" />
                   </button>
                 ))}
               </div>

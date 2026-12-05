@@ -6,6 +6,8 @@ import { useData } from '../context/DataContext';
 import { useCart } from '../context/CartContext';
 import { SmartImage } from '../components/SmartImage';
 import { formatPrice } from '../lib/format';
+import { prefetchImage } from '../lib/imagePrefetch';
+import { sanitizeUrl } from '../lib/security';
 import type { PromoBanner, Product } from '../types';
 import { toast } from 'sonner';
 
@@ -85,6 +87,15 @@ function PromoBannerCard({
     }, 3400);
     return () => clearInterval(timer);
   }, [paused, showcaseProducts.length]);
+
+  // Warm the next product thumbnail before the auto-slide advances
+  useEffect(() => {
+    if (showcaseProducts.length <= 1) return;
+    const nextProd = showcaseProducts[(slideIdx + 1) % showcaseProducts.length];
+    if (nextProd?.image) {
+      prefetchImage(nextProd.image, 'sm');
+    }
+  }, [showcaseProducts, slideIdx]);
 
   const style = themeClasses[banner.theme] || themeClasses['dark-blue'];
   const isChristmas = banner.theme === 'christmas';
@@ -167,7 +178,7 @@ function PromoBannerCard({
 
         <div className="pt-1 flex items-center gap-3 flex-wrap">
           <Link
-            to={banner.ctaLink || '/products'}
+            to={sanitizeUrl(banner.ctaLink, '/products')}
             className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all hover:-translate-y-0.5 shadow-sm ${style.cta}`}
           >
             {banner.ctaText}
@@ -202,6 +213,7 @@ function PromoBannerCard({
                     alt={activeProduct.name}
                     width={220}
                     height={165}
+                    sizes="220px"
                     className="w-full h-full object-contain hover:scale-105 transition-transform duration-300"
                   />
                 </Link>

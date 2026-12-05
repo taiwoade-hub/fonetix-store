@@ -22,6 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useWishlist } from '../context/WishlistContext';
 import { formatPrice, getCategoryUrl, getSearchUrl } from '../lib/format';
+import { ADMIN_PORTAL_PATH } from '../lib/security';
 import { SmartImage } from '../components/SmartImage';
 import { toast } from 'sonner';
 
@@ -136,10 +137,10 @@ export function Header() {
                 <span className="text-slate-700 font-medium">Hi, {user.name}</span>
                 {isAdmin && (
                   <Link
-                    to="/admin"
+                    to={ADMIN_PORTAL_PATH}
                     className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold"
                   >
-                    <LayoutDashboard className="w-3.5 h-3.5" /> Admin
+                    <LayoutDashboard className="w-3.5 h-3.5" /> Console
                   </Link>
                 )}
                 <button
@@ -261,6 +262,9 @@ export function Header() {
                               <SmartImage
                                 src={item.image}
                                 alt={item.name}
+                                width={48}
+                                height={48}
+                                sizes="80px"
                                 className="w-full h-full object-contain"
                               />
                             </div>
@@ -485,11 +489,11 @@ export function Header() {
                     <div className="flex items-center gap-3">
                       {isAdmin && (
                         <Link
-                          to="/admin"
+                          to={ADMIN_PORTAL_PATH}
                           onClick={() => setMobileMenuOpen(false)}
                           className="text-xs font-semibold text-blue-600"
                         >
-                          Admin
+                          Console
                         </Link>
                       )}
                       <button

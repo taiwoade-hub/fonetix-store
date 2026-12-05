@@ -153,6 +153,9 @@ export function ProductList() {
                 <SmartImage
                   src={product.image}
                   alt={product.name}
+                  width={64}
+                  height={64}
+                  sizes="80px"
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -278,6 +281,9 @@ export function ProductList() {
                       <SmartImage
                         src={product.image}
                         alt={product.name}
+                        width={44}
+                        height={44}
+                        sizes="80px"
                         className="w-full h-full object-contain"
                       />
                     </div>

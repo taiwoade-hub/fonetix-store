@@ -1,5 +1,10 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { ImageOff } from 'lucide-react';
+import {
+  resolveImageDelivery,
+  isImageDecoded,
+  markImageDecoded,
+} from '../lib/imagePrefetch';
 
 interface SmartImageProps {
   src: string;
@@ -9,24 +14,10 @@ interface SmartImageProps {
   priority?: boolean;
   width?: number;
   height?: number;
+  sizes?: string;
 }
 
-function resolveAssetSrc(src: string): string {
-  if (src.startsWith('/images/')) {
-    return `./${src.slice(1)}`;
-  }
-  return src;
-}
-
-function getWebpVariant(resolvedSrc: string): string | null {
-  if (
-    (resolvedSrc.startsWith('./images/') || resolvedSrc.startsWith('/images/')) &&
-    /\.(jpe?g|png)$/i.test(resolvedSrc)
-  ) {
-    return resolvedSrc.replace(/\.(jpe?g|png)$/i, '.webp');
-  }
-  return null;
-}
+const DEFAULT_SIZES = '(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 320px';
 
 export function SmartImage({
   src,
@@ -36,25 +27,43 @@ export function SmartImage({
   priority = false,
   width,
   height,
+  sizes = DEFAULT_SIZES,
 }: SmartImageProps) {
-  const imgRef = useRef<HTMLImageElement>(null);
-  const resolvedSrc = resolveAssetSrc(src);
-  const webpSrc = getWebpVariant(resolvedSrc);
+  const { primarySrc, fallbackSrc, smSrc, responsiveSrcSet } = useMemo(
+    () => resolveImageDelivery(src),
+    [src]
+  );
 
+  const [fallbackFor, setFallbackFor] = useState<string | null>(null);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [erroredSrc, setErroredSrc] = useState<string | null>(null);
 
-  const isLoaded = loadedSrc === resolvedSrc;
-  const isErrored = erroredSrc === resolvedSrc;
+  const usingFallback = Boolean(fallbackSrc && fallbackFor === primarySrc);
+  const activeSrc = usingFallback && fallbackSrc ? fallbackSrc : primarySrc;
+  const activeSrcSet = usingFallback ? undefined : responsiveSrcSet;
 
-  useEffect(() => {
-    const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth > 0) {
-      queueMicrotask(() => setLoadedSrc(resolvedSrc));
-    }
-  }, [resolvedSrc]);
+  // Instant paint with zero shimmer flash when image was already decoded or prefetched
+  const isCompactSlot = sizes === '80px' || sizes === '96px' || sizes === '220px';
+  const isAlreadyDecoded =
+    isImageDecoded(activeSrc) ||
+    Boolean(activeSrcSet && smSrc && isCompactSlot && isImageDecoded(smSrc));
 
-  if (isErrored) {
+  const isLoaded = isAlreadyDecoded || loadedSrc === activeSrc;
+  const isErrored = erroredSrc === activeSrc;
+
+  // Synchronous callback ref catches browser memory/disk cache hits before first paint
+  const handleImgRef = useCallback(
+    (node: HTMLImageElement | null) => {
+      if (node && activeSrc && node.complete && node.naturalWidth > 0) {
+        if (node.currentSrc) markImageDecoded(node.currentSrc);
+        if (!activeSrcSet) markImageDecoded(activeSrc);
+        setLoadedSrc((prev) => (prev === activeSrc ? prev : activeSrc));
+      }
+    },
+    [activeSrc, activeSrcSet]
+  );
+
+  if (isErrored || !activeSrc) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-slate-100 text-slate-400 ${containerClassName}`}
@@ -74,27 +83,40 @@ export function SmartImage({
           className="absolute inset-0 shimmer-bg animate-shimmer rounded-[inherit]"
         />
       )}
-      <picture className="block w-full h-full">
-        {webpSrc && <source srcSet={webpSrc} type="image/webp" />}
-        <img
-          ref={imgRef}
-          src={resolvedSrc}
-          alt={alt}
-          width={width}
-          height={height}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding={priority ? 'sync' : 'async'}
-          fetchPriority={priority ? 'high' : 'auto'}
-          onLoad={() => setLoadedSrc(resolvedSrc)}
-          onError={() => {
-            setErroredSrc(resolvedSrc);
-            setLoadedSrc(resolvedSrc);
-          }}
-          className={`${className} transition-opacity duration-300 ${
-            isLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      </picture>
+      <img
+        ref={handleImgRef}
+        src={activeSrc}
+        srcSet={activeSrcSet}
+        sizes={activeSrcSet ? sizes : undefined}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
+        fetchPriority={priority ? 'high' : 'auto'}
+        onLoad={(e) => {
+          if (e.currentTarget.currentSrc) {
+            markImageDecoded(e.currentTarget.currentSrc);
+          }
+          if (!activeSrcSet) {
+            markImageDecoded(activeSrc);
+          }
+          setLoadedSrc(activeSrc);
+        }}
+        onError={() => {
+          if (!usingFallback && fallbackSrc) {
+            setFallbackFor(primarySrc);
+          } else {
+            setErroredSrc(activeSrc);
+            setLoadedSrc(activeSrc);
+          }
+        }}
+        className={`${className} ${
+          isAlreadyDecoded
+            ? 'opacity-100'
+            : `transition-opacity duration-200 ${isLoaded ? 'opacity-100' : 'opacity-0'}`
+        }`}
+      />
     </div>
   );
 }

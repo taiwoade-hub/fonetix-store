@@ -149,6 +149,9 @@ export function CartDrawer() {
                           <SmartImage
                             src={item.product.image}
                             alt={item.product.name}
+                            width={80}
+                            height={80}
+                            sizes="80px"
                             className="w-full h-full object-contain"
                           />
                         </Link>

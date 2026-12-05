@@ -15,6 +15,7 @@ import {
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatPrice } from '../../lib/format';
+import { sanitizeText } from '../../lib/security';
 import type { StoreUser } from '../../types';
 import { toast } from 'sonner';
 
@@ -66,10 +67,10 @@ export function UsersManager() {
       return;
     }
     addUser({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim() || undefined,
-      location: form.location.trim() || undefined,
+      name: sanitizeText(form.name, 70),
+      email: sanitizeText(form.email, 120).toLowerCase(),
+      phone: sanitizeText(form.phone, 30) || undefined,
+      location: sanitizeText(form.location, 80) || undefined,
       role: form.role,
       status: form.status,
     });

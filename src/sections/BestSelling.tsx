@@ -70,7 +70,7 @@ export function BestSelling({ section }: { section?: StorefrontSection }) {
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
         {products.map((product, i) => (
-          <ProductCard key={product.id} product={product} index={i} />
+          <ProductCard key={product.id} product={product} index={i} priority={i < 4} />
         ))}
       </div>
     </section>

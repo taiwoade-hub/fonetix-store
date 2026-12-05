@@ -60,14 +60,16 @@ export function ImageDropzone({
   const [isProcessing, setIsProcessing] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
 
+  const ALLOWED_MIME = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
+
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please drop or select a valid image (PNG, JPG, WebP)');
+    if (!ALLOWED_MIME.has(file.type.toLowerCase())) {
+      toast.error('Only PNG, JPG, and WebP raster images are allowed (SVG blocked for security)');
       return;
     }
-    if (file.size > 15 * 1024 * 1024) {
-      toast.error('Image is too large (max 15 MB)');
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Image is too large (max 10 MB)');
       return;
     }
 
@@ -140,7 +142,7 @@ export function ImageDropzone({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp"
           className="hidden"
           onChange={(e) => {
             void handleFile(e.target.files?.[0]);
@@ -246,6 +248,9 @@ export function ImageDropzone({
                   <SmartImage
                     src={preset.url}
                     alt={preset.label}
+                    width={80}
+                    height={80}
+                    sizes="80px"
                     containerClassName="w-full h-full rounded-lg"
                     className={`w-full h-full ${
                       preset.url.includes('/hero/') ? 'object-cover rounded-md' : 'object-contain'

@@ -5,6 +5,7 @@ import type { Product } from '../../types';
 import { useData } from '../../context/DataContext';
 import { ImageDropzone } from './ImageDropzone';
 import { STUDIO_PRODUCT_IMAGES } from './studioImages';
+import { sanitizeImageSrc, sanitizeText } from '../../lib/security';
 import { toast } from 'sonner';
 
 interface Props {
@@ -23,7 +24,7 @@ export function ProductFormModal({ product, onClose }: Props) {
     price: product?.price || 0,
     originalPrice: product?.originalPrice || 0,
     stock: product?.stock ?? 10,
-    image: product?.image || '/images/products/smart-tv-oled.jpg',
+    image: product?.image || '/images/products/smart-tv-oled.webp',
     description: product?.description || '',
     badge: product?.badge || '',
     isBlackFriday: Boolean(product?.isBlackFriday),
@@ -57,36 +58,37 @@ export function ProductFormModal({ product, onClose }: Props) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.image) {
-      toast.error('Please upload or choose a product photo');
+    const safeImage = sanitizeImageSrc(formData.image, '');
+    if (!safeImage) {
+      toast.error('Please upload or choose a valid product photo');
       return;
     }
 
     const specs: Product['specs'] = {
       ...(product?.specs || {}),
-      ...(formData.specDisplay ? { display: formData.specDisplay } : {}),
-      ...(formData.specStorage ? { storage: formData.specStorage } : {}),
-      ...(formData.specPower ? { power: formData.specPower } : {}),
-      ...(formData.specConnectivity ? { connectivity: formData.specConnectivity } : {}),
-      ...(formData.specBattery ? { battery: formData.specBattery } : {}),
-      ...(formData.specProcessor ? { processor: formData.specProcessor } : {}),
+      ...(formData.specDisplay ? { display: sanitizeText(formData.specDisplay, 60) } : {}),
+      ...(formData.specStorage ? { storage: sanitizeText(formData.specStorage, 40) } : {}),
+      ...(formData.specPower ? { power: sanitizeText(formData.specPower, 50) } : {}),
+      ...(formData.specConnectivity ? { connectivity: sanitizeText(formData.specConnectivity, 60) } : {}),
+      ...(formData.specBattery ? { battery: sanitizeText(formData.specBattery, 40) } : {}),
+      ...(formData.specProcessor ? { processor: sanitizeText(formData.specProcessor, 60) } : {}),
     };
 
     const payload = {
-      name: formData.name.trim(),
-      brand: formData.brand.trim(),
-      category: formData.category,
-      price: formData.price,
+      name: sanitizeText(formData.name, 100),
+      brand: sanitizeText(formData.brand, 50),
+      category: sanitizeText(formData.category, 50),
+      price: Math.max(0, formData.price),
       originalPrice:
         formData.originalPrice > formData.price ? formData.originalPrice : undefined,
       discount: computedDiscount,
-      stock: formData.stock,
-      image: formData.image,
-      images: product?.images?.includes(formData.image)
-        ? product.images
-        : [formData.image],
-      description: formData.description.trim(),
-      badge: formData.badge.trim() || (formData.isBlackFriday ? 'Black Friday' : undefined),
+      stock: Math.max(0, formData.stock),
+      image: safeImage,
+      images: product?.images?.includes(safeImage) ? product.images : [safeImage],
+      description: sanitizeText(formData.description, 600),
+      badge:
+        sanitizeText(formData.badge, 30) ||
+        (formData.isBlackFriday ? 'Black Friday' : undefined),
       isBlackFriday: formData.isBlackFriday,
       isFlashDeal: formData.isFlashDeal,
       isNew: formData.isNew,

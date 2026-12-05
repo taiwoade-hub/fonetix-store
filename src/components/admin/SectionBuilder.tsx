@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
+import { sanitizeText, sanitizeUrl } from '../../lib/security';
 import type { SectionFilterMode, StorefrontSection } from '../../types';
 import { toast } from 'sonner';
 
@@ -95,41 +96,47 @@ export function SectionBuilder() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const safeTitle = sanitizeText(form.title, 90);
+    const safeEyebrow = sanitizeText(form.eyebrow, 50) || undefined;
+    const safeSubtitle = sanitizeText(form.subtitle, 220) || undefined;
+    const safeCtaText = sanitizeText(form.ctaText, 40) || 'View all';
+    const safeCtaLink = sanitizeUrl(form.ctaLink, '/products');
+
     if (editing) {
       updateSection(editing.id, {
-        title: form.title.trim(),
-        eyebrow: form.eyebrow.trim() || undefined,
-        subtitle: form.subtitle.trim() || undefined,
+        title: safeTitle,
+        eyebrow: safeEyebrow,
+        subtitle: safeSubtitle,
         visible: form.visible,
         ...(editing.type === 'custom-collection'
           ? {
               filterMode: form.filterMode,
-              filterValue: form.filterValue,
+              filterValue: sanitizeText(form.filterValue, 60),
               productIds: form.productIds,
               maxItems: form.maxItems,
-              ctaText: form.ctaText.trim() || 'View all',
-              ctaLink: form.ctaLink.trim() || '/products',
+              ctaText: safeCtaText,
+              ctaLink: safeCtaLink,
               theme: form.theme,
             }
           : {}),
       });
-      toast.success(`Updated section "${form.title}"`);
+      toast.success(`Updated section "${safeTitle}"`);
     } else {
       addSection({
         type: 'custom-collection',
-        title: form.title.trim(),
-        eyebrow: form.eyebrow.trim() || undefined,
-        subtitle: form.subtitle.trim() || undefined,
+        title: safeTitle,
+        eyebrow: safeEyebrow,
+        subtitle: safeSubtitle,
         visible: form.visible,
         filterMode: form.filterMode,
-        filterValue: form.filterValue,
+        filterValue: sanitizeText(form.filterValue, 60),
         productIds: form.productIds,
         maxItems: form.maxItems,
-        ctaText: form.ctaText.trim() || 'View all',
-        ctaLink: form.ctaLink.trim() || '/products',
+        ctaText: safeCtaText,
+        ctaLink: safeCtaLink,
         theme: form.theme,
       });
-      toast.success(`Created new storefront section "${form.title}"`);
+      toast.success(`Created new storefront section "${safeTitle}"`);
     }
     setModalOpen(false);
   };

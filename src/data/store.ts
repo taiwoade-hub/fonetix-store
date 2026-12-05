@@ -9,13 +9,13 @@ import type {
 } from '../types';
 
 export const categories: Category[] = [
-  { id: '1', name: 'Smartphones', image: '/images/categories/smartphones.jpg', discount: 'Up to 30% Off' },
-  { id: '2', name: 'Laptops', image: '/images/categories/laptops.jpg', priceFrom: 'From ₦250,000' },
-  { id: '3', name: 'TVs & Audio', image: '/images/products/smart-tv-oled.jpg', discount: 'Up to 25% Off' },
-  { id: '4', name: 'Solar & Power', image: '/images/products/solar-station-kit.jpg', priceFrom: 'From ₦215,000' },
-  { id: '5', name: 'Wi-Fi & Networking', image: '/images/products/wifi-router-ax.jpg', discount: '5G & Wi-Fi 6' },
-  { id: '6', name: 'Accessories', image: '/images/categories/accessories.jpg', discount: 'Up to 40% Off' },
-  { id: '7', name: 'Smart Gadgets', image: '/images/categories/smart-gadgets.jpg', discount: 'Up to 35% Off' },
+  { id: '1', name: 'Smartphones', image: '/images/categories/smartphones.webp', discount: 'Up to 30% Off' },
+  { id: '2', name: 'Laptops', image: '/images/categories/laptops.webp', priceFrom: 'From ₦250,000' },
+  { id: '3', name: 'TVs & Audio', image: '/images/products/smart-tv-oled.webp', discount: 'Up to 25% Off' },
+  { id: '4', name: 'Solar & Power', image: '/images/products/solar-station-kit.webp', priceFrom: 'From ₦215,000' },
+  { id: '5', name: 'Wi-Fi & Networking', image: '/images/products/wifi-router-ax.webp', discount: '5G & Wi-Fi 6' },
+  { id: '6', name: 'Accessories', image: '/images/categories/accessories.webp', discount: 'Up to 40% Off' },
+  { id: '7', name: 'Smart Gadgets', image: '/images/categories/smart-gadgets.webp', discount: 'Up to 35% Off' },
 ];
 
 export const heroSlides: HeroSlide[] = [
@@ -29,7 +29,7 @@ export const heroSlides: HeroSlide[] = [
     subtitle: 'Holiday Sale',
     description:
       "Santa's biggest gadget drop of the year — gift-wrapped flagships, 4K OLED Smart TVs, Solar Kits & 5G Routers with up to 35% off.",
-    image: '/images/hero/christmas-santa-tech.jpg',
+    image: '/images/hero/christmas-santa-tech.webp',
     cta: 'Shop Christmas Gifts',
     active: true,
     accent: 'christmas',
@@ -54,7 +54,7 @@ export const heroSlides: HeroSlide[] = [
     subtitle: 'Mega Tech Drop',
     description:
       'Save up to 35% on 4K OLED Smart TVs, 24/7 Lithium Solar Kits, 5G Wi-Fi 6 Routers, and Flagship Phones.',
-    image: '/images/products/smart-tv-oled.jpg',
+    image: '/images/products/smart-tv-oled.webp',
     cta: 'Shop Black Friday',
     active: true,
     accent: 'black-friday',
@@ -78,7 +78,7 @@ export const heroSlides: HeroSlide[] = [
     subtitle: 'S24 Ultra',
     description:
       'Titanium frame, Galaxy AI, and a studio-grade 200MP quad telephoto system built for power users.',
-    image: '/images/hero/hero-samsung.jpg',
+    image: '/images/hero/hero-samsung.webp',
     cta: 'Shop Galaxy S24 Ultra',
     active: true,
     accent: 'blue',
@@ -102,7 +102,7 @@ export const heroSlides: HeroSlide[] = [
     subtitle: 'Solar & Inverters',
     description:
       'Silent lithium solar power stations and 3.5kVA hybrid home inverters built for zero-downtime living.',
-    image: '/images/products/solar-station-kit.jpg',
+    image: '/images/products/solar-station-kit.webp',
     cta: 'Explore Solar Power',
     active: true,
     accent: 'emerald',
@@ -126,7 +126,7 @@ export const heroSlides: HeroSlide[] = [
     subtitle: 'M3 Pro',
     description:
       'Desktop-class graphics and 22 hours of battery life in a whisper-quiet Liquid Retina XDR workstation.',
-    image: '/images/hero/hero-laptop.jpg',
+    image: '/images/hero/hero-laptop.webp',
     cta: 'Explore Laptops',
     active: true,
     accent: 'blue',
@@ -151,7 +151,7 @@ export const initialPromoBanners: PromoBanner[] = [
       'Treat yourself or loved ones — festive markdowns on iPhones, 4K OLED TVs, Lithium Solar Kits & 5G Routers with express nationwide delivery.',
     ctaText: 'Unwrap Holiday Deals',
     ctaLink: '/products?deal=true',
-    image: '/images/hero/christmas-santa-tech.jpg',
+    image: '/images/hero/christmas-santa-tech.webp',
     featuredProductIds: ['2', '17', '20', '24', '9'],
     theme: 'christmas',
     placement: 'after-categories',
@@ -166,7 +166,7 @@ export const initialPromoBanners: PromoBanner[] = [
       'Massive seasonal markdowns on LG 4K OLED TVs, Lithium Solar Power Kits, and Unlocked 5G Wi-Fi 6 Routers.',
     ctaText: 'Shop Seasonal Deals',
     ctaLink: '/products?blackfriday=true',
-    image: '/images/products/solar-inverter-home.jpg',
+    image: '/images/products/solar-inverter-home.webp',
     featuredProductIds: ['17', '21', '23', '18', '26'],
     theme: 'black-friday',
     placement: 'after-categories',

@@ -20,8 +20,17 @@ import {
   initialStoreSettings,
 } from '../data/store';
 import { safeStorageGet, safeStorageSet } from '../lib/format';
+import { normalizeCatalogImagePath } from '../lib/imagePrefetch';
 
-const CATALOG_VERSION = 'v3-christmas-autoslide';
+const CATALOG_VERSION = 'v4-native-webp';
+
+function upgradeProductImages(p: Product): Product {
+  return {
+    ...p,
+    image: normalizeCatalogImagePath(p.image),
+    images: p.images ? p.images.map(normalizeCatalogImagePath) : undefined,
+  };
+}
 
 function mergeById<T extends { id: string }>(saved: T[] | null, defaults: T[]): T[] {
   if (!Array.isArray(saved) || saved.length === 0) return defaults;
@@ -86,17 +95,19 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     const saved = safeStorageGet<Product[] | null>('phx_products', null);
     if (!Array.isArray(saved) || saved.length === 0) return initialProducts;
     if (isNewCatalogVersion) {
-      // Merge newly seeded Solar, Smart TV, and Wi-Fi Router products while keeping user edits
+      // Merge newly seeded Solar, Smart TV, and Wi-Fi Router products & upgrade paths to native WebP
       const defaultMap = new Map(initialProducts.map((p) => [p.id, p]));
       const upgradedSaved = saved.map((p) => {
         const def = defaultMap.get(p.id);
-        return def && p.isBlackFriday === undefined && def.isBlackFriday
-          ? { ...p, isBlackFriday: true }
-          : p;
+        const withFlags =
+          def && p.isBlackFriday === undefined && def.isBlackFriday
+            ? { ...p, isBlackFriday: true }
+            : p;
+        return upgradeProductImages(withFlags);
       });
       return mergeById(upgradedSaved, initialProducts);
     }
-    return saved;
+    return saved.map(upgradeProductImages);
   });
 
   const [orders, setOrders] = useState<Order[]>(() => {
@@ -107,7 +118,9 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [categories, setCategories] = useState<Category[]>(() => {
     const saved = safeStorageGet<Category[] | null>('phx_categories', null);
     if (isNewCatalogVersion) return initialCategories;
-    return Array.isArray(saved) && saved.length > 0 ? saved : initialCategories;
+    return Array.isArray(saved) && saved.length > 0
+      ? saved.map((c) => ({ ...c, image: normalizeCatalogImagePath(c.image) }))
+      : initialCategories;
   });
 
   const [users, setUsers] = useState<StoreUser[]>(() => {
@@ -118,23 +131,28 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(() => {
     const saved = safeStorageGet<HeroSlide[] | null>('phx_hero_slides', null);
     if (!Array.isArray(saved) || saved.length === 0) return initialHeroSlides;
+    const upgraded = saved.map((s) => ({ ...s, image: normalizeCatalogImagePath(s.image) }));
     if (isNewCatalogVersion) {
-      const savedIds = new Set(saved.map((s) => s.id));
+      const savedIds = new Set(upgraded.map((s) => s.id));
       const newSlides = initialHeroSlides.filter((s) => !savedIds.has(s.id));
-      return [...newSlides, ...saved];
+      return [...newSlides, ...upgraded];
     }
-    return saved;
+    return upgraded;
   });
 
   const [promoBanners, setPromoBanners] = useState<PromoBanner[]>(() => {
     const saved = safeStorageGet<PromoBanner[] | null>('phx_promo_banners', null);
     if (!Array.isArray(saved) || saved.length === 0) return initialPromoBanners;
+    const upgraded = saved.map((b) => ({
+      ...b,
+      image: b.image ? normalizeCatalogImagePath(b.image) : b.image,
+    }));
     if (isNewCatalogVersion) {
-      const savedIds = new Set(saved.map((b) => b.id));
+      const savedIds = new Set(upgraded.map((b) => b.id));
       const newBanners = initialPromoBanners.filter((b) => !savedIds.has(b.id));
-      return [...newBanners, ...saved];
+      return [...newBanners, ...upgraded];
     }
-    return saved;
+    return upgraded;
   });
 
   const [sections, setSections] = useState<StorefrontSection[]>(() => {

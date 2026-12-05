@@ -16,6 +16,7 @@ import { useData } from '../../context/DataContext';
 import { SmartImage } from '../SmartImage';
 import { ImageDropzone } from './ImageDropzone';
 import { STUDIO_BANNER_IMAGES } from './studioImages';
+import { sanitizeImageSrc, sanitizeText, sanitizeUrl } from '../../lib/security';
 import type { HeroSlide, PromoBanner } from '../../types';
 import { toast } from 'sonner';
 
@@ -47,7 +48,7 @@ export function BannerManager() {
     description: '',
     cta: 'Shop Now',
     ctaLink: '/products?deal=true',
-    image: '/images/hero/christmas-santa-tech.jpg',
+    image: '/images/hero/christmas-santa-tech.webp',
     accent: 'christmas' as NonNullable<HeroSlide['accent']>,
     specsText: 'Up to 35% Off, Free Delivery ₦200k+, Verified Warranty',
     active: true,
@@ -60,7 +61,7 @@ export function BannerManager() {
     subtitle: '',
     ctaText: 'Shop Deals',
     ctaLink: '/products?deal=true',
-    image: '/images/hero/christmas-santa-tech.jpg',
+    image: '/images/hero/christmas-santa-tech.webp',
     featuredProductIds: [] as string[],
     theme: 'christmas' as PromoBanner['theme'],
     placement: 'after-categories' as PromoBanner['placement'],
@@ -91,7 +92,7 @@ export function BannerManager() {
         description: 'Unwrap massive holiday savings on Smart TVs, Solar Kits, and 5G Routers.',
         cta: 'Shop Holiday Deals',
         ctaLink: '/products?deal=true',
-        image: '/images/hero/christmas-santa-tech.jpg',
+        image: '/images/hero/christmas-santa-tech.webp',
         accent: 'christmas',
         specsText: 'Up to 35% Off, Free Delivery ₦200k+, Original Warranty',
         active: true,
@@ -114,13 +115,13 @@ export function BannerManager() {
       .map((label) => ({ label, value: '' }));
 
     const payload: Omit<HeroSlide, 'id'> = {
-      badge: heroForm.badge.trim(),
-      title: heroForm.title.trim(),
-      subtitle: heroForm.subtitle.trim(),
-      description: heroForm.description.trim(),
-      cta: heroForm.cta.trim() || 'Shop Now',
-      ctaLink: heroForm.ctaLink.trim() || '/products',
-      image: heroForm.image,
+      badge: sanitizeText(heroForm.badge, 50),
+      title: sanitizeText(heroForm.title, 80),
+      subtitle: sanitizeText(heroForm.subtitle, 80),
+      description: sanitizeText(heroForm.description, 280),
+      cta: sanitizeText(heroForm.cta, 40) || 'Shop Now',
+      ctaLink: sanitizeUrl(heroForm.ctaLink, '/products'),
+      image: sanitizeImageSrc(heroForm.image, '/images/hero/christmas-santa-tech.webp'),
       accent: heroForm.accent,
       specs,
       active: heroForm.active,
@@ -147,7 +148,7 @@ export function BannerManager() {
         subtitle: banner.subtitle,
         ctaText: banner.ctaText,
         ctaLink: banner.ctaLink,
-        image: banner.image || '/images/hero/christmas-santa-tech.jpg',
+        image: banner.image || '/images/hero/christmas-santa-tech.webp',
         featuredProductIds: banner.featuredProductIds || [],
         theme: banner.theme,
         placement: banner.placement,
@@ -163,7 +164,7 @@ export function BannerManager() {
           'Auto-sliding festive deals on 4K Smart TVs, Lithium Solar Kits, and 5G Wi-Fi Routers.',
         ctaText: 'Shop Holiday Deals',
         ctaLink: '/products?deal=true',
-        image: '/images/hero/christmas-santa-tech.jpg',
+        image: '/images/hero/christmas-santa-tech.webp',
         featuredProductIds: ['2', '17', '20', '24'],
         theme: 'christmas',
         placement: 'after-categories',
@@ -185,13 +186,13 @@ export function BannerManager() {
   const savePromo = (e: React.FormEvent) => {
     e.preventDefault();
     const payload: Omit<PromoBanner, 'id'> = {
-      badge: promoForm.badge.trim(),
-      discountTag: promoForm.discountTag.trim() || undefined,
-      title: promoForm.title.trim(),
-      subtitle: promoForm.subtitle.trim(),
-      ctaText: promoForm.ctaText.trim() || 'Explore',
-      ctaLink: promoForm.ctaLink.trim() || '/products',
-      image: promoForm.image || undefined,
+      badge: sanitizeText(promoForm.badge, 50),
+      discountTag: sanitizeText(promoForm.discountTag, 30) || undefined,
+      title: sanitizeText(promoForm.title, 100),
+      subtitle: sanitizeText(promoForm.subtitle, 260),
+      ctaText: sanitizeText(promoForm.ctaText, 40) || 'Explore',
+      ctaLink: sanitizeUrl(promoForm.ctaLink, '/products'),
+      image: sanitizeImageSrc(promoForm.image, '') || undefined,
       featuredProductIds:
         promoForm.featuredProductIds.length > 0 ? promoForm.featuredProductIds : undefined,
       theme: promoForm.theme,

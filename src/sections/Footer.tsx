@@ -55,7 +55,7 @@ export function Footer() {
                   aria-label={item.label}
                   href={item.href}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500/60 hover:bg-blue-600 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
                 >
                   <item.icon className="w-4 h-4" />

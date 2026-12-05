@@ -83,6 +83,7 @@ export function ProductQuickViewModal() {
                     src={images[selectedImage] || product.image}
                     alt={product.name}
                     priority
+                    sizes="(max-width: 768px) 90vw, 380px"
                     className="w-full h-full object-contain"
                   />
                 </div>
@@ -99,7 +100,7 @@ export function ProductQuickViewModal() {
                             : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
-                        <SmartImage src={img} alt="" className="w-full h-full object-contain" />
+                        <SmartImage src={img} alt="" width={64} height={64} sizes="80px" className="w-full h-full object-contain" />
                       </button>
                     ))}
                   </div>

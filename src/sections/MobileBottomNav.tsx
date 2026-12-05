@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Home, Grid3X3, Flame, User, ShoppingCart, LayoutDashboard } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { ADMIN_PORTAL_PATH } from '../lib/security';
 
 export function MobileBottomNav() {
   const location = useLocation();
@@ -33,9 +34,9 @@ export function MobileBottomNav() {
     },
     {
       icon: isAdmin ? LayoutDashboard : User,
-      label: isAdmin ? 'Admin' : user ? 'Account' : 'Sign In',
-      path: isAdmin ? '/admin' : '/login',
-      active: location.pathname === '/login' || location.pathname === '/admin',
+      label: isAdmin ? 'Console' : user ? 'Account' : 'Sign In',
+      path: isAdmin ? ADMIN_PORTAL_PATH : '/login',
+      active: location.pathname === '/login' || location.pathname === ADMIN_PORTAL_PATH,
     },
   ];
 
